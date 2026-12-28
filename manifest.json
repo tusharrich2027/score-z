@@ -1,0 +1,19 @@
+{
+  "name": "SCORE//Z — Live Cricket Counter",
+  "short_name": "SCORE//Z",
+  "description": "Mobile-first cricket score counter with big buttons, overs, undo, lifetime stats, WhatsApp share, and live spectator mode.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070a09",
+  "theme_color": "#070a09",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

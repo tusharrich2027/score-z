@@ -1,0 +1,2624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>BLADE//SCORE — Cricket Counter</title>
+  <meta name="description" content="Mobile-first cricket score counter with big buttons, overs, undo, lifetime stats, WhatsApp share, and live spectator mode." />
+  <meta name="theme-color" content="#070a09" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SCORE//Z" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Theme palettes scoped to #app-root (never overriding host :root) */
+    #app-root {
+      --font-display: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-family: var(--font-display);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Cyber Mint — Genji sleek cyber-blade meets Gen-Z dark */
+    #app-root[data-vibe="cyber"] {
+      --bg-page: #070a09;
+      --bg-glow-1: rgba(0, 245, 160, 0.16);
+      --bg-glow-2: rgba(183, 255, 42, 0.10);
+      --surface-shell: #0c1110;
+      --surface-hero: linear-gradient(145deg, #121a18 0%, #0d1312 58%, #0a100e 100%);
+      --surface-card: #121917;
+      --surface-pill: #17211e;
+      --ink-main: #f3faf7;
+      --ink-sub: #8ba39b;
+      --ink-muted: #617870;
+      --rim: rgba(255, 255, 255, 0.08);
+      --rim-strong: rgba(0, 245, 160, 0.28);
+
+      --accent: #00f5a0;
+      --accent-2: #c6ff3d;
+      --accent-ink: #04120c;
+
+      --btn-num-bg: linear-gradient(180deg, #1d2825 0%, #141c1a 100%);
+      --btn-num-edge: #0a0f0d;
+      --btn-num-ink: #f2fbf7;
+
+      --btn-dot-bg: linear-gradient(180deg, #18201e 0%, #111715 100%);
+      --btn-dot-edge: #080b0a;
+      --btn-dot-ink: #9eb3ac;
+
+      --btn-four-bg: linear-gradient(180deg, #00f5a0 0%, #00c982 100%);
+      --btn-four-edge: #007d51;
+      --btn-four-ink: #04160f;
+
+      --btn-six-bg: linear-gradient(180deg, #d4ff4f 0%, #a4e815 100%);
+      --btn-six-edge: #5d8a05;
+      --btn-six-ink: #111a02;
+
+      --btn-out-bg: linear-gradient(180deg, #ff5468 0%, #e02d47 100%);
+      --btn-out-edge: #8a1324;
+      --btn-out-ink: #fff6f7;
+
+      --btn-extra-bg: linear-gradient(180deg, #25332f 0%, #1a2421 100%);
+      --btn-extra-edge: #0b100f;
+      --btn-extra-ink: #ffd166;
+
+      --btn-undo-bg: linear-gradient(180deg, #1f2a27 0%, #151d1b 100%);
+      --btn-undo-edge: #090d0c;
+      --btn-undo-ink: #eef7f4;
+
+      --warn-ink: #ffd166;
+      --danger-ink: #ff6b7d;
+      --hero-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Matcha Cream — Gen-Z editorial clean light */
+    #app-root[data-vibe="matcha"] {
+      --bg-page: #f2f0e8;
+      --bg-glow-1: rgba(169, 232, 65, 0.30);
+      --bg-glow-2: rgba(255, 118, 72, 0.16);
+      --surface-shell: #f8f6ef;
+      --surface-hero: linear-gradient(145deg, #141815 0%, #1b221d 100%);
+      --surface-card: #ffffff;
+      --surface-pill: #eae7dc;
+      --ink-main: #151916;
+      --ink-sub: #546057;
+      --ink-muted: #768279;
+      --rim: rgba(20, 24, 21, 0.09);
+      --rim-strong: rgba(20, 24, 21, 0.22);
+
+      --accent: #18211b;
+      --accent-2: #c6f455;
+      --accent-ink: #141a04;
+
+      --btn-num-bg: linear-gradient(180deg, #ffffff 0%, #f1efe7 100%);
+      --btn-num-edge: #cfcbb9;
+      --btn-num-ink: #151916;
+
+      --btn-dot-bg: linear-gradient(180deg, #eae7dc 0%, #dedad0 100%);
+      --btn-dot-edge: #bdb8a8;
+      --btn-dot-ink: #475249;
+
+      --btn-four-bg: linear-gradient(180deg, #2ee59d 0%, #17c17e 100%);
+      --btn-four-edge: #0c8254;
+      --btn-four-ink: #041d13;
+
+      --btn-six-bg: linear-gradient(180deg, #d3fb5e 0%, #b1e426 100%);
+      --btn-six-edge: #779f0b;
+      --btn-six-ink: #151d03;
+
+      --btn-out-bg: linear-gradient(180deg, #ff5d47 0%, #e03a24 100%);
+      --btn-out-edge: #971f10;
+      --btn-out-ink: #fff8f6;
+
+      --btn-extra-bg: linear-gradient(180deg, #fff5dc 0%, #f5e5bd 100%);
+      --btn-extra-edge: #ccb377;
+      --btn-extra-ink: #6e4800;
+
+      --btn-undo-bg: linear-gradient(180deg, #252c27 0%, #171c19 100%);
+      --btn-undo-edge: #0a0d0b;
+      --btn-undo-ink: #f7f5ee;
+
+      --warn-ink: #b87300;
+      --danger-ink: #d93824;
+      --hero-shadow: 0 20px 42px -18px rgba(20, 24, 21, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Solar Dusk — Warm bold neo-street */
+    #app-root[data-vibe="solar"] {
+      --bg-page: #0c0d10;
+      --bg-glow-1: rgba(255, 118, 56, 0.18);
+      --bg-glow-2: rgba(56, 229, 219, 0.14);
+      --surface-shell: #12141a;
+      --surface-hero: linear-gradient(145deg, #1b1d26 0%, #14151c 62%, #181312 100%);
+      --surface-card: #181a22;
+      --surface-pill: #20232d;
+      --ink-main: #f7f5f2;
+      --ink-sub: #a0a6b4;
+      --ink-muted: #6f7685;
+      --rim: rgba(255, 255, 255, 0.08);
+      --rim-strong: rgba(255, 122, 61, 0.35);
+
+      --accent: #ff7a3d;
+      --accent-2: #38e5db;
+      --accent-ink: #1a0902;
+
+      --btn-num-bg: linear-gradient(180deg, #262a36 0%, #1c1f29 100%);
+      --btn-num-edge: #0d0f15;
+      --btn-num-ink: #f7f5f2;
+
+      --btn-dot-bg: linear-gradient(180deg, #1f222c 0%, #171921 100%);
+      --btn-dot-edge: #0b0d12;
+      --btn-dot-ink: #9ca3b0;
+
+      --btn-four-bg: linear-gradient(180deg, #43efe5 0%, #1cc8be 100%);
+      --btn-four-edge: #0b7b75;
+      --btn-four-ink: #031a18;
+
+      --btn-six-bg: linear-gradient(180deg, #ff9257 0%, #f56225 100%);
+      --btn-six-edge: #9b3308;
+      --btn-six-ink: #1f0a01;
+
+      --btn-out-bg: linear-gradient(180deg, #ff4f73 0%, #de2750 100%);
+      --btn-out-edge: #8a0f2a;
+      --btn-out-ink: #fff6f8;
+
+      --btn-extra-bg: linear-gradient(180deg, #2c2a24 0%, #211f1a 100%);
+      --btn-extra-edge: #0e0d0a;
+      --btn-extra-ink: #ffd06b;
+
+      --btn-undo-bg: linear-gradient(180deg, #282c38 0%, #1d2029 100%);
+      --btn-undo-edge: #0c0d12;
+      --btn-undo-ink: #f7f5f2;
+
+      --warn-ink: #ffd06b;
+      --danger-ink: #ff6986;
+      --hero-shadow: 0 22px 46px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    #app-root {
+      background:
+        radial-gradient(circle at 15% 0%, var(--bg-glow-1), transparent 45%),
+        radial-gradient(circle at 90% 100%, var(--bg-glow-2), transparent 42%),
+        var(--bg-page);
+      color: var(--ink-main);
+      min-height: 100dvh;
+      transition: background 0.25s ease, color 0.2s ease;
+    }
+
+    /* Subtle noise sheen for tactile Gen-Z poster feel */
+    .hero-panel {
+      background: var(--surface-hero);
+      color: #f4faf7;
+      box-shadow: var(--hero-shadow);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-slash {
+      position: absolute;
+      top: -28px;
+      right: -34px;
+      width: 150px;
+      height: 180px;
+      background: linear-gradient(135deg, transparent 42%, rgba(255, 255, 255, 0.045) 42%, rgba(255, 255, 255, 0.045) 56%, transparent 56%),
+                  linear-gradient(135deg, transparent 62%, var(--accent-2) 62%, var(--accent-2) 65%, transparent 65%);
+      opacity: 0.45;
+      pointer-events: none;
+      transform: skewX(-18deg);
+    }
+    #app-root[data-vibe="matcha"] .hero-slash {
+      opacity: 0.55;
+    }
+
+    /* Physical tactile big buttons */
+    .tactile-btn {
+      position: relative;
+      border-radius: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 90ms cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 90ms ease, filter 120ms ease;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    #app-root[data-vibe="matcha"] .tactile-btn.btn-num,
+    #app-root[data-vibe="matcha"] .tactile-btn.btn-dot,
+    #app-root[data-vibe="matcha"] .tactile-btn.btn-extra {
+      border-color: rgba(20, 24, 21, 0.1);
+    }
+    .tactile-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 55% 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+      pointer-events: none;
+    }
+    #app-root[data-vibe="matcha"] .tactile-btn.btn-num::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+    }
+    .tactile-btn:active:not(:disabled),
+    .tactile-btn.is-pressed {
+      transform: translateY(4px) scale(0.985);
+      filter: brightness(0.96);
+    }
+    .tactile-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .btn-num {
+      background: var(--btn-num-bg);
+      color: var(--btn-num-ink);
+      box-shadow: 0 5px 0 var(--btn-num-edge), 0 10px 20px -10px rgba(0, 0, 0, 0.45);
+    }
+    .btn-num:active:not(:disabled), .btn-num.is-pressed {
+      box-shadow: 0 1px 0 var(--btn-num-edge);
+    }
+
+    .btn-dot {
+      background: var(--btn-dot-bg);
+      color: var(--btn-dot-ink);
+      box-shadow: 0 5px 0 var(--btn-dot-edge), 0 10px 20px -10px rgba(0, 0, 0, 0.4);
+    }
+    .btn-dot:active:not(:disabled), .btn-dot.is-pressed {
+      box-shadow: 0 1px 0 var(--btn-dot-edge);
+    }
+
+    .btn-four {
+      background: var(--btn-four-bg);
+      color: var(--btn-four-ink);
+      box-shadow: 0 6px 0 var(--btn-four-edge), 0 16px 28px -10px rgba(0, 235, 160, 0.38);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+    .btn-four:active:not(:disabled), .btn-four.is-pressed {
+      box-shadow: 0 2px 0 var(--btn-four-edge);
+    }
+
+    .btn-six {
+      background: var(--btn-six-bg);
+      color: var(--btn-six-ink);
+      box-shadow: 0 6px 0 var(--btn-six-edge), 0 16px 28px -10px rgba(190, 255, 45, 0.38);
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+    .btn-six:active:not(:disabled), .btn-six.is-pressed {
+      box-shadow: 0 2px 0 var(--btn-six-edge);
+    }
+
+    .btn-out {
+      background: var(--btn-out-bg);
+      color: var(--btn-out-ink);
+      box-shadow: 0 5px 0 var(--btn-out-edge), 0 14px 24px -10px rgba(255, 70, 95, 0.38);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .btn-out:active:not(:disabled), .btn-out.is-pressed {
+      box-shadow: 0 1px 0 var(--btn-out-edge);
+    }
+
+    .btn-extra {
+      background: var(--btn-extra-bg);
+      color: var(--btn-extra-ink);
+      box-shadow: 0 5px 0 var(--btn-extra-edge), 0 10px 18px -10px rgba(0, 0, 0, 0.35);
+    }
+    .btn-extra:active:not(:disabled), .btn-extra.is-pressed {
+      box-shadow: 0 1px 0 var(--btn-extra-edge);
+    }
+
+    .btn-undo {
+      background: var(--btn-undo-bg);
+      color: var(--btn-undo-ink);
+      box-shadow: 0 5px 0 var(--btn-undo-edge), 0 10px 18px -10px rgba(0, 0, 0, 0.42);
+    }
+    .btn-undo:active:not(:disabled), .btn-undo.is-pressed {
+      box-shadow: 0 1px 0 var(--btn-undo-edge);
+    }
+
+    /* Animations */
+    @keyframes scorePop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.13); }
+      100% { transform: scale(1); }
+    }
+    @keyframes heroShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(3px); }
+    }
+    @keyframes chipIn {
+      0% { transform: scale(0.55) translateY(4px); opacity: 0; }
+      70% { transform: scale(1.08) translateY(0); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes burstFade {
+      0% { transform: translate(-50%, -50%) scale(0.75); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
+    }
+    @keyframes bannerFloat {
+      0% { transform: translateY(10px) scale(0.92); opacity: 0; }
+      22% { transform: translateY(0) scale(1.03); opacity: 1; }
+      78% { transform: translateY(-2px) scale(1); opacity: 1; }
+      100% { transform: translateY(-10px) scale(0.96); opacity: 0; }
+    }
+
+    .anim-pop { animation: scorePop 260ms cubic-bezier(0.2, 0.95, 0.3, 1.3); }
+    .anim-shake { animation: heroShake 340ms ease; }
+    .anim-chip { animation: chipIn 230ms cubic-bezier(0.2, 0.95, 0.3, 1.3); }
+
+    .spark {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 30;
+      animation: burstFade 560ms cubic-bezier(0.15, 0.85, 0.35, 1) forwards;
+    }
+    .flash-pill {
+      animation: bannerFloat 1050ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Hide scrollbar cleanly for ball trail */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Modal Sheet backdrop */
+    .sheet-backdrop {
+      background: rgba(5, 8, 7, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(28px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-card {
+      animation: slideUp 210ms cubic-bezier(0.2, 0.9, 0.3, 1);
+      background: var(--surface-shell);
+      border: 1px solid var(--rim);
+      color: var(--ink-main);
+    }
+
+    /* Compact tabular numbers everywhere */
+    .tnum { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="m-0 p-0">
+  <div id="app-root" data-vibe="cyber" class="w-full flex flex-col items-center justify-start sm:justify-center px-3 py-3 sm:py-5">
+    <main class="w-full max-w-[420px] flex flex-col gap-3">
+
+      <!-- TOP BAR: Brand + Live Time + Quick Icons -->
+      <header class="flex items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2 min-w-0">
+          <!-- Minimal katana-slash brand emblem -->
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: var(--surface-pill); border: 1px solid var(--rim);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 19L19.5 3.5L21 5L7.5 18.5L4 19Z" fill="var(--accent-2)" />
+              <path d="M4.5 13.5L13 5" stroke="var(--ink-main)" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+            </svg>
+          </div>
+          <div class="leading-tight min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-sm font-black tracking-[0.12em] uppercase truncate">SCORE//Z</h1>
+              <span class="w-1.5 h-1.5 rounded-full animate-pulse shrink-0" style="background: var(--accent);"></span>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs tnum" style="color: var(--ink-sub); font-family: var(--font-mono);">
+              <span id="live-clock">--:--:--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Match Elapsed Timer pill (tap to pause/resume) -->
+          <button id="btn-timer" type="button" title="Tap to pause/resume match timer"
+            class="h-8 px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-bold tnum active:scale-95 transition"
+            style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main); font-family: var(--font-mono);">
+            <span id="timer-dot" class="w-1.5 h-1.5 rounded-full" style="background: var(--accent-2);"></span>
+            <span id="match-timer">00:00</span>
+          </button>
+
+          <!-- Vibe theme toggle -->
+          <button id="btn-vibe" type="button" aria-label="Switch aesthetic theme" title="Switch vibe theme"
+            class="w-8 h-8 rounded-xl flex items-center justify-center active:scale-95 transition"
+            style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </button>
+
+          <!-- Sound toggle -->
+          <button id="btn-sound" type="button" aria-label="Toggle sound effects" title="Toggle sound"
+            class="w-8 h-8 rounded-xl flex items-center justify-center active:scale-95 transition"
+            style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);">
+            <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="icon-sound-off" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.5;">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/>
+              <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+
+          <!-- Live Broadcast / Share -->
+          <button id="btn-live" type="button" aria-label="Live spectator & share" title="Live spectator & WhatsApp share"
+            class="relative w-8 h-8 rounded-xl flex items-center justify-center active:scale-95 transition"
+            style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="2"/>
+              <path d="M16.24 7.76a6 6 0 0 1 0 8.49"/>
+              <path d="M7.76 16.24a6 6 0 0 1 0-8.49"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              <path d="M4.93 19.07a10 10 0 0 1 0-14.14"/>
+            </svg>
+            <span id="live-header-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full animate-pulse" style="background: #00f5a0; border: 2px solid var(--surface-shell);"></span>
+          </button>
+
+          <!-- Settings / Target / New Match -->
+          <button id="btn-settings" type="button" aria-label="Match settings" title="Match settings"
+            class="w-8 h-8 rounded-xl flex items-center justify-center active:scale-95 transition"
+            style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- HERO SCOREBOARD -->
+      <section id="hero-card" class="hero-panel rounded-[28px] p-4 sm:p-5">
+        <div class="hero-slash"></div>
+
+        <!-- Flash event badge (FOUR / SIX / WICKET / OVER) -->
+        <div id="flash-layer" class="pointer-events-none absolute inset-0 flex items-center justify-center z-20"></div>
+
+        <!-- Top row: Innings/Team pill + Status/Target -->
+        <div class="relative z-10 flex items-center justify-between gap-2 mb-3">
+          <button id="btn-team-edit" type="button"
+            class="px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wider uppercase flex items-center gap-1.5 active:scale-95 transition"
+            style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: #dceae5;">
+            <span id="team-label">TEAM A</span>
+            <span style="opacity:0.45;">•</span>
+            <span id="innings-label" style="color: var(--accent-2);">1ST INN</span>
+          </button>
+
+          <button id="btn-target-pill" type="button"
+            class="px-2.5 py-1 rounded-full text-xs font-bold tnum active:scale-95 transition"
+            style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); color: #c7d9d3;">
+            <span id="target-badge">FREE PLAY</span>
+          </button>
+        </div>
+
+        <!-- Main Giant Score -->
+        <div class="relative z-10 flex items-baseline justify-between gap-2">
+          <div id="score-bump" class="flex items-baseline gap-1.5 origin-left">
+            <span id="score-runs" class="font-black tnum leading-none tracking-[-0.055em]" style="font-size: clamp(3.6rem, 17vw, 4.7rem);">0</span>
+            <span class="font-black leading-none" style="font-size: clamp(2.1rem, 9vw, 2.8rem); color: var(--accent-2); opacity: 0.9;">/</span>
+            <span id="score-wickets" class="font-black tnum leading-none tracking-[-0.04em]" style="font-size: clamp(2.4rem, 10vw, 3.1rem); color: #d6e4df;">0</span>
+          </div>
+
+          <div class="text-right shrink-0">
+            <div class="text-xs font-bold uppercase tracking-[0.14em]" style="color: rgba(220,235,230,0.58);">OVERS</div>
+            <div id="overs-bump" class="font-black tnum leading-none tracking-[-0.03em] mt-0.5 origin-right" style="font-size: clamp(1.9rem, 8.5vw, 2.4rem); font-family: var(--font-mono); color: #ffffff;">
+              <span id="score-overs">0.0</span><span id="max-overs-tag" class="text-xs font-bold ml-1" style="color: rgba(220,235,230,0.55);"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chase status bar (only visible when target is set) -->
+        <div id="chase-bar" class="hidden relative z-10 mt-2.5 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2"
+          style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);">
+          <span id="chase-text" class="tnum" style="color: var(--accent-2);">Need 0 off 0</span>
+          <span id="chase-rrr" class="tnum" style="color: rgba(235,245,240,0.75); font-family: var(--font-mono);">RRR 0.00</span>
+        </div>
+
+        <!-- Metrics strip: CRR | Extras | 4s/6s | Projected -->
+        <div class="relative z-10 grid grid-cols-4 gap-2 mt-4 pt-3" style="border-top: 1px solid rgba(255,255,255,0.09);">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider" style="color: rgba(215,232,226,0.52);">CRR</div>
+            <div id="stat-crr" class="text-sm font-black tnum mt-0.5" style="font-family: var(--font-mono);">0.00</div>
+          </div>
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider" style="color: rgba(215,232,226,0.52);">EXT</div>
+            <div id="stat-extras" class="text-sm font-black tnum mt-0.5" style="font-family: var(--font-mono);">0</div>
+          </div>
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider" style="color: rgba(215,232,226,0.52);">4s/6s</div>
+            <div id="stat-boundaries" class="text-sm font-black tnum mt-0.5" style="font-family: var(--font-mono);">0/0</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-semibold uppercase tracking-wider" style="color: rgba(215,232,226,0.52);" id="proj-label">P.S.</div>
+            <div id="stat-proj" class="text-sm font-black tnum mt-0.5" style="font-family: var(--font-mono); color: var(--accent-2);">--</div>
+          </div>
+        </div>
+
+        <!-- This Over Ball-by-Ball Chips -->
+        <div class="relative z-10 mt-3.5 pt-3 flex items-center justify-between gap-2" style="border-top: 1px solid rgba(255,255,255,0.09);">
+          <button id="btn-over-log" type="button" class="text-xs font-extrabold uppercase tracking-[0.12em] shrink-0 active:opacity-70" style="color: rgba(220,235,230,0.68);">
+            OV <span id="current-over-num" class="tnum" style="color: #fff;">1</span>
+          </button>
+          <div id="this-over-balls" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 justify-end flex-1"></div>
+        </div>
+      </section>
+
+      <!-- BIG AESTHETIC KEYPAD -->
+      <section id="keypad-section" class="flex flex-col gap-2.5" aria-label="Score controls">
+
+        <!-- Row 1: 0, 1, 2, 3 -->
+        <div class="grid grid-cols-4 gap-2.5">
+          <button type="button" data-action="run" data-val="0" class="tactile-btn btn-dot h-[72px]">
+            <span class="text-3xl leading-none font-black tnum">0</span>
+            <span class="text-xs font-bold mt-1 opacity-75 tracking-wider">DOT</span>
+          </button>
+          <button type="button" data-action="run" data-val="1" class="tactile-btn btn-num h-[72px]">
+            <span class="text-3xl leading-none font-black tnum">1</span>
+            <span class="text-xs font-bold mt-1 opacity-55 tracking-wider">RUN</span>
+          </button>
+          <button type="button" data-action="run" data-val="2" class="tactile-btn btn-num h-[72px]">
+            <span class="text-3xl leading-none font-black tnum">2</span>
+            <span class="text-xs font-bold mt-1 opacity-55 tracking-wider">RUNS</span>
+          </button>
+          <button type="button" data-action="run" data-val="3" class="tactile-btn btn-num h-[72px]">
+            <span class="text-3xl leading-none font-black tnum">3</span>
+            <span class="text-xs font-bold mt-1 opacity-55 tracking-wider">RUNS</span>
+          </button>
+        </div>
+
+        <!-- Row 2: Giant Hero Boundary Buttons 4 & 6 -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" data-action="run" data-val="4" class="tactile-btn btn-four h-[82px]">
+            <span class="text-4xl leading-none font-black tnum">4</span>
+            <span class="text-xs font-extrabold mt-1 tracking-[0.18em] uppercase opacity-80">FOUR</span>
+          </button>
+          <button type="button" data-action="run" data-val="6" class="tactile-btn btn-six h-[82px]">
+            <span class="text-4xl leading-none font-black tnum">6</span>
+            <span class="text-xs font-extrabold mt-1 tracking-[0.18em] uppercase opacity-80">SIX</span>
+          </button>
+        </div>
+
+        <!-- Row 3: Extras & Wicket -->
+        <div class="grid grid-cols-4 gap-2.5">
+          <button type="button" data-action="extra" data-type="WD" class="tactile-btn btn-extra h-[66px]">
+            <span class="text-xl leading-none font-black tracking-tight">WD</span>
+            <span class="text-xs font-bold mt-1 opacity-75 tnum">+1</span>
+          </button>
+          <button type="button" data-action="extra" data-type="NB" class="tactile-btn btn-extra h-[66px]">
+            <span class="text-xl leading-none font-black tracking-tight">NB</span>
+            <span class="text-xs font-bold mt-1 opacity-75 tnum">+1</span>
+          </button>
+          <button type="button" id="btn-more-extras" class="tactile-btn btn-num h-[66px]">
+            <span class="text-xl leading-none font-black tracking-tight">+</span>
+            <span class="text-xs font-bold mt-1 opacity-70">BYE</span>
+          </button>
+          <button type="button" data-action="wicket" class="tactile-btn btn-out h-[66px]">
+            <span class="text-xl leading-none font-black tracking-tight">OUT</span>
+            <span class="text-xs font-bold mt-1 opacity-85">WKT</span>
+          </button>
+        </div>
+
+        <!-- Row 4: Prominent UNDO + Redo / Save New -->
+        <div class="grid grid-cols-12 gap-2.5">
+          <button id="btn-undo" type="button" class="tactile-btn btn-undo col-span-8 h-[60px] flex-row gap-2.5 px-4" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+              <path d="M9 14L4 9l5-5"/>
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/>
+            </svg>
+            <div class="text-left leading-tight min-w-0">
+              <div class="text-base font-black tracking-[0.06em] uppercase">UNDO</div>
+              <div id="undo-hint" class="text-xs font-semibold truncate opacity-65">No actions yet</div>
+            </div>
+          </button>
+
+          <button id="btn-redo" type="button" class="tactile-btn btn-dot col-span-2 h-[60px]" title="Redo last undone action" disabled aria-label="Redo">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 14l5-5-5-5"/>
+              <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/>
+            </svg>
+          </button>
+
+          <button id="btn-new-match" type="button" class="tactile-btn btn-dot col-span-2 h-[60px]" title="New Match / Reset" aria-label="New Match">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- READ-ONLY SPECTATOR MODE PANEL (shown when spectating) -->
+      <section id="spectator-panel" class="hidden flex flex-col gap-2.5" aria-label="Live spectator feed">
+        <div class="rounded-[24px] p-3.5 space-y-2.5" style="background: var(--surface-card); border: 1px solid var(--rim-strong);">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shrink-0" style="background: rgba(0,245,160,0.16); color: #00f5a0;">
+                <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: #00f5a0;"></span>
+                LIVE
+              </span>
+              <span id="spec-room-label" class="text-xs font-black tracking-wider uppercase truncate" style="font-family: var(--font-mono);">ROOM ----</span>
+            </div>
+            <span id="spec-updated" class="text-xs font-semibold tnum shrink-0" style="color: var(--ink-sub); font-family: var(--font-mono);">Waiting...</span>
+          </div>
+
+          <div class="text-xs flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl" style="background: var(--surface-pill); color: var(--ink-sub);">
+            <span>Read-only spectator view</span>
+            <span id="spec-provider-badge" class="font-black uppercase tracking-wider text-xs" style="color: var(--ink-main);">LOCAL</span>
+          </div>
+        </div>
+
+        <div class="rounded-[24px] p-3.5 space-y-2" style="background: var(--surface-card); border: 1px solid var(--rim);">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--ink-sub);">Recent Overs Feed</span>
+            <span class="text-xs font-bold tnum" style="color: var(--ink-muted); font-family: var(--font-mono);" id="spec-balls-count">0 balls</span>
+          </div>
+          <div id="spec-overs-feed" class="space-y-2"></div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-2.5">
+          <button id="btn-spec-whatsapp" type="button" class="tactile-btn btn-four col-span-7 h-[56px] flex-row gap-2 px-3 text-sm uppercase tracking-wider">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            Share Score
+          </button>
+          <button id="btn-exit-spectator" type="button" class="tactile-btn btn-dot col-span-5 h-[56px] text-xs uppercase tracking-wider px-2">
+            Scorer Mode
+          </button>
+        </div>
+      </section>
+
+      <!-- LIFETIME STATS STRIP + WHATSAPP SHARE -->
+      <footer class="flex items-center gap-2 pt-0.5">
+        <button id="btn-lifetime" type="button"
+          class="flex-1 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2 active:scale-[0.985] transition min-w-0"
+          style="background: var(--surface-card); border: 1px solid var(--rim); color: var(--ink-main);">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2 py-0.5 rounded-lg text-xs font-black tracking-wider uppercase shrink-0"
+              style="background: var(--accent-2); color: #0c1402;">LIFE</span>
+            <span class="text-xs font-bold tnum truncate" style="font-family: var(--font-mono);">
+              <span id="life-runs">0</span>R • <span id="life-wkts">0</span>W • <span id="life-overs">0.0</span> OV
+            </span>
+          </div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" style="color: var(--ink-sub);">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+
+        <button id="btn-quick-share" type="button" title="Share live score on WhatsApp"
+          class="rounded-2xl px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider active:scale-[0.97] transition shrink-0 flex items-center gap-1.5"
+          style="background: var(--surface-card); border: 1px solid var(--rim); color: var(--ink-main);">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"/>
+            <circle cx="6" cy="12" r="3"/>
+            <circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+          SHARE
+        </button>
+
+        <button id="btn-log-pill" type="button"
+          class="rounded-2xl px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider active:scale-[0.97] transition shrink-0"
+          style="background: var(--surface-card); border: 1px solid var(--rim); color: var(--ink-sub);">
+          OV LOG
+        </button>
+      </footer>
+
+      <p class="text-center text-xs" style="color: var(--ink-muted);">
+        Auto-saved locally • Keys: <span style="font-family:var(--font-mono);">0–6, W, D, N, Z</span>
+      </p>
+    </main>
+
+    <!-- ========== SHEET 1: MORE EXTRAS (WD+, NB+, BYE, LB) ========== -->
+    <div id="modal-extras" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end sm:items-center justify-center p-3">
+      <div class="sheet-card w-full max-w-[390px] rounded-[28px] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-black tracking-tight uppercase">Extras & Byes</h2>
+          <button data-close="modal-extras" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center text-lg font-bold" style="background: var(--surface-pill); color: var(--ink-sub);">×</button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--ink-sub);">Bye (Legal Ball)</div>
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" data-extra-combo="B:1" class="tactile-btn btn-num h-14 text-base">B1</button>
+              <button type="button" data-extra-combo="B:2" class="tactile-btn btn-num h-14 text-base">B2</button>
+              <button type="button" data-extra-combo="B:3" class="tactile-btn btn-num h-14 text-base">B3</button>
+              <button type="button" data-extra-combo="B:4" class="tactile-btn btn-four h-14 text-base">B4</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--ink-sub);">Wide + Extra Runs</div>
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" data-extra-combo="WD:2" class="tactile-btn btn-extra h-14 text-sm">WD+1</button>
+              <button type="button" data-extra-combo="WD:3" class="tactile-btn btn-extra h-14 text-sm">WD+2</button>
+              <button type="button" data-extra-combo="WD:5" class="tactile-btn btn-extra h-14 text-sm">WD+4</button>
+              <button type="button" data-extra-combo="PEN:5" class="tactile-btn btn-dot h-14 text-sm">+5</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--ink-sub);">No Ball + Bat Runs</div>
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" data-extra-combo="NB:2" class="tactile-btn btn-extra h-14 text-sm">NB+1</button>
+              <button type="button" data-extra-combo="NB:3" class="tactile-btn btn-extra h-14 text-sm">NB+2</button>
+              <button type="button" data-extra-combo="NB:5" class="tactile-btn btn-four h-14 text-sm">NB+4</button>
+              <button type="button" data-extra-combo="NB:7" class="tactile-btn btn-six h-14 text-sm">NB+6</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SHEET 2: MATCH SETTINGS & TEAM ========== -->
+    <div id="modal-settings" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end sm:items-center justify-center p-3">
+      <div class="sheet-card w-full max-w-[390px] rounded-[28px] p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-black tracking-tight uppercase">Match Setup</h2>
+          <button data-close="modal-settings" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center text-lg font-bold" style="background: var(--surface-pill); color: var(--ink-sub);">×</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="block">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--ink-sub);">Team Name</span>
+            <input id="input-team" type="text" maxlength="16" placeholder="TEAM A"
+              class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm font-bold outline-none"
+              style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);" />
+          </label>
+          <label class="block">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--ink-sub);">Innings</span>
+            <select id="input-innings"
+              class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm font-bold outline-none"
+              style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);">
+              <option value="1ST INN">1st Innings</option>
+              <option value="2ND INN">2nd Innings</option>
+            </select>
+          </label>
+        </div>
+
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--ink-sub);">Match Overs Limit</span>
+          <div id="preset-overs" class="grid grid-cols-4 gap-2 mt-1.5">
+            <button type="button" data-ov="0" class="py-2 rounded-xl text-xs font-black">FREE</button>
+            <button type="button" data-ov="5" class="py-2 rounded-xl text-xs font-black">5 OV</button>
+            <button type="button" data-ov="6" class="py-2 rounded-xl text-xs font-black">6 OV</button>
+            <button type="button" data-ov="8" class="py-2 rounded-xl text-xs font-black">8 OV</button>
+            <button type="button" data-ov="10" class="py-2 rounded-xl text-xs font-black">10 OV</button>
+            <button type="button" data-ov="12" class="py-2 rounded-xl text-xs font-black">12 OV</button>
+            <button type="button" data-ov="20" class="py-2 rounded-xl text-xs font-black">20 OV</button>
+            <input id="input-custom-overs" type="number" min="1" max="99" placeholder="SET"
+              class="px-2 py-2 rounded-xl text-xs font-black text-center outline-none tnum"
+              style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="block">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--ink-sub);">Target Score</span>
+            <input id="input-target" type="number" min="0" max="999" placeholder="None"
+              class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm font-bold outline-none tnum"
+              style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);" />
+          </label>
+          <label class="block">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--ink-sub);">Max Wickets</span>
+            <input id="input-max-wkts" type="number" min="1" max="20" value="10"
+              class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm font-bold outline-none tnum"
+              style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);" />
+          </label>
+        </div>
+
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--ink-sub);">Aesthetic Vibe</span>
+          <div class="grid grid-cols-3 gap-2 mt-1.5">
+            <button type="button" data-set-vibe="cyber" class="py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5" style="background:#0c1110; color:#00f5a0; border:1px solid rgba(0,245,160,0.4);">
+              <span class="w-2.5 h-2.5 rounded-full" style="background:#c6ff3d;"></span> CYBER
+            </button>
+            <button type="button" data-set-vibe="matcha" class="py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5" style="background:#f8f6ef; color:#151916; border:1px solid rgba(20,24,21,0.2);">
+              <span class="w-2.5 h-2.5 rounded-full" style="background:#b1e426;"></span> MATCHA
+            </button>
+            <button type="button" data-set-vibe="solar" class="py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5" style="background:#14151c; color:#ff9257; border:1px solid rgba(255,146,87,0.4);">
+              <span class="w-2.5 h-2.5 rounded-full" style="background:#43efe5;"></span> SOLAR
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-save-settings" type="button" class="tactile-btn btn-four w-full h-12 text-sm uppercase tracking-wider">
+          Apply Settings
+        </button>
+      </div>
+    </div>
+
+    <!-- ========== SHEET 3: LIFETIME STATS & HISTORY ========== -->
+    <div id="modal-lifetime" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end sm:items-center justify-center p-3">
+      <div class="sheet-card w-full max-w-[400px] rounded-[28px] p-4 max-h-[84vh] flex flex-col gap-3">
+        <div class="flex items-center justify-between shrink-0">
+          <div>
+            <h2 class="text-base font-black tracking-tight uppercase">Lifetime Stats</h2>
+            <p class="text-xs" style="color: var(--ink-sub);">Includes current live innings</p>
+          </div>
+          <button data-close="modal-lifetime" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center text-lg font-bold" style="background: var(--surface-pill); color: var(--ink-sub);">×</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 shrink-0">
+          <div class="rounded-2xl p-3" style="background: var(--surface-card); border: 1px solid var(--rim);">
+            <div class="text-xs font-bold uppercase" style="color: var(--ink-sub);">Runs</div>
+            <div id="lf-runs" class="text-2xl font-black tnum mt-0.5" style="font-family:var(--font-mono);">0</div>
+          </div>
+          <div class="rounded-2xl p-3" style="background: var(--surface-card); border: 1px solid var(--rim);">
+            <div class="text-xs font-bold uppercase" style="color: var(--ink-sub);">Overs</div>
+            <div id="lf-overs" class="text-2xl font-black tnum mt-0.5" style="font-family:var(--font-mono);">0.0</div>
+          </div>
+          <div class="rounded-2xl p-3" style="background: var(--surface-card); border: 1px solid var(--rim);">
+            <div class="text-xs font-bold uppercase" style="color: var(--ink-sub);">Wickets</div>
+            <div id="lf-wkts" class="text-2xl font-black tnum mt-0.5" style="font-family:var(--font-mono);">0</div>
+          </div>
+          <div class="rounded-2xl p-2.5" style="background: var(--surface-card); border: 1px solid var(--rim);">
+            <div class="text-xs font-bold uppercase" style="color: var(--ink-sub);">4s / 6s</div>
+            <div id="lf-bounds" class="text-base font-black tnum mt-0.5" style="font-family:var(--font-mono);">0 / 0</div>
+          </div>
+          <div class="rounded-2xl p-2.5" style="background: var(--surface-card); border: 1px solid var(--rim);">
+            <div class="text-xs font-bold uppercase" style="color: var(--ink-sub);">Matches</div>
+            <div id="lf-matches" class="text-base font-black tnum mt-0.5" style="font-family:var(--font-mono);">0</div>
+          </div>
+          <div class="rounded-2xl p-2.5" style="background: var(--surface-card); border: 1px solid var(--rim);">
+            <div class="text-xs font-bold uppercase" style="color: var(--ink-sub);">Best</div>
+            <div id="lf-best" class="text-base font-black tnum mt-0.5" style="font-family:var(--font-mono);">0/0</div>
+          </div>
+        </div>
+
+        <div class="flex-1 min-h-0 overflow-y-auto space-y-2 pr-0.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider sticky top-0 py-1" style="color: var(--ink-sub); background: var(--surface-shell);">Saved Match History</div>
+          <div id="history-list" class="space-y-2"></div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0 pt-1">
+          <button id="btn-clear-lifetime" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider"
+            style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--danger-ink);">
+            Reset Lifetime
+          </button>
+          <button data-close="modal-lifetime" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider"
+            style="background: var(--accent-2); color: #0c1402;">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SHEET 4: OVER-BY-OVER LOG ========== -->
+    <div id="modal-log" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end sm:items-center justify-center p-3">
+      <div class="sheet-card w-full max-w-[400px] rounded-[28px] p-4 max-h-[80vh] flex flex-col gap-3">
+        <div class="flex items-center justify-between shrink-0">
+          <h2 class="text-base font-black tracking-tight uppercase">Over-by-Over Log</h2>
+          <button data-close="modal-log" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center text-lg font-bold" style="background: var(--surface-pill); color: var(--ink-sub);">×</button>
+        </div>
+        <div id="over-log-list" class="flex-1 min-h-0 overflow-y-auto space-y-2 pr-0.5"></div>
+      </div>
+    </div>
+
+    <!-- ========== SHEET 5: NEW MATCH CONFIRM ========== -->
+    <div id="modal-new" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end sm:items-center justify-center p-3">
+      <div class="sheet-card w-full max-w-[360px] rounded-[28px] p-4 space-y-3">
+        <h2 class="text-base font-black tracking-tight uppercase">Start New Innings?</h2>
+        <p class="text-xs leading-relaxed" style="color: var(--ink-sub);">
+          Choose <strong style="color: var(--ink-main);">Save &amp; New</strong> to log this score into Lifetime Stats, or <strong style="color: var(--ink-main);">Chase Target</strong> to start 2nd innings automatically.
+        </p>
+        <div class="space-y-2">
+          <button id="btn-save-and-chase" type="button" class="tactile-btn btn-six w-full h-12 text-sm uppercase tracking-wider">
+            Save &amp; Chase Target
+          </button>
+          <button id="btn-save-and-new" type="button" class="tactile-btn btn-four w-full h-12 text-sm uppercase tracking-wider">
+            Save to Lifetime &amp; Reset
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-discard-reset" type="button" class="py-3 rounded-2xl text-xs font-black uppercase tracking-wider"
+              style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--danger-ink);">
+              Discard &amp; Zero
+            </button>
+            <button data-close="modal-new" type="button" class="py-3 rounded-2xl text-xs font-black uppercase tracking-wider"
+              style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);">
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SHEET 6: LIVE SYNC & WHATSAPP SHARE ========== -->
+    <div id="modal-live" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end sm:items-center justify-center p-3">
+      <div class="sheet-card w-full max-w-[404px] rounded-[28px] p-4 max-h-[88vh] flex flex-col gap-3">
+        <div class="flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-black tracking-tight uppercase">Live &amp; Share</h2>
+            <span id="modal-live-badge" class="hidden px-2 py-0.5 rounded-full text-xs font-black uppercase" style="background: rgba(0,245,160,0.18); color: #00f5a0;">LIVE</span>
+          </div>
+          <button data-close="modal-live" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center text-lg font-bold" style="background: var(--surface-pill); color: var(--ink-sub);">×</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl shrink-0" style="background: var(--surface-pill); border: 1px solid var(--rim);">
+          <button id="tab-share" type="button" class="py-2 rounded-xl text-xs font-black uppercase tracking-wider transition">WhatsApp Share</button>
+          <button id="tab-sync" type="button" class="py-2 rounded-xl text-xs font-black uppercase tracking-wider transition">Spectator Room</button>
+        </div>
+
+        <!-- TAB 1: WHATSAPP SHARE -->
+        <div id="pane-share" class="space-y-3 overflow-y-auto pr-0.5">
+          <div class="rounded-2xl p-3.5 text-xs whitespace-pre-wrap leading-relaxed tnum" id="share-preview-box"
+            style="background: var(--surface-card); border: 1px solid var(--rim); font-family: var(--font-mono); color: var(--ink-main);"></div>
+
+          <button id="btn-wa-send" type="button" class="tactile-btn btn-four w-full h-12 flex-row gap-2 text-sm uppercase tracking-wider">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            Send on WhatsApp
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-copy-score" type="button" class="py-2.5 rounded-xl text-xs font-black uppercase tracking-wider active:scale-95 transition"
+              style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);">
+              Copy Score
+            </button>
+            <button id="btn-native-share" type="button" class="py-2.5 rounded-xl text-xs font-black uppercase tracking-wider active:scale-95 transition"
+              style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);">
+              More Apps
+            </button>
+          </div>
+          <p id="share-toast" class="text-center text-xs font-bold h-4" style="color: #00f5a0;"></p>
+        </div>
+
+        <!-- TAB 2: LIVE SPECTATOR ROOM -->
+        <div id="pane-sync" class="hidden space-y-3 overflow-y-auto pr-0.5">
+          <!-- Room Code Row -->
+          <div class="rounded-2xl p-3 space-y-2.5" style="background: var(--surface-card); border: 1px solid var(--rim);">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--ink-sub);">Room Code</span>
+              <button id="btn-gen-room" type="button" class="text-xs font-black uppercase tracking-wider" style="color: var(--accent-2);">New Code</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="input-room-code" type="text" maxlength="16" placeholder="MATCH-42"
+                class="flex-1 min-w-0 px-3 py-2.5 rounded-xl text-base font-black uppercase tracking-[0.12em] outline-none tnum"
+                style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main); font-family: var(--font-mono);" />
+              <button id="btn-copy-link" type="button" class="px-3 py-2.5 rounded-xl text-xs font-black uppercase shrink-0 active:scale-95 transition"
+                style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);">
+                Copy Link
+              </button>
+            </div>
+            <div id="sync-status-line" class="text-xs flex items-center justify-between gap-2" style="color: var(--ink-sub);">
+              <span id="sync-status-text">Status: Offline / Local</span>
+              <span id="sync-mode-pill" class="font-black uppercase" style="color: var(--ink-main);">SCORER</span>
+            </div>
+          </div>
+
+          <!-- Primary Role Actions -->
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-host-toggle" type="button" class="tactile-btn btn-six h-12 text-xs uppercase tracking-wider px-2">
+              Go Live (Host)
+            </button>
+            <button id="btn-join-spectate" type="button" class="tactile-btn btn-num h-12 text-xs uppercase tracking-wider px-2">
+              Watch (Spectator)
+            </button>
+          </div>
+
+          <!-- Share Spectator Link on WA -->
+          <button id="btn-wa-link" type="button" class="w-full py-2.5 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 active:scale-95 transition"
+            style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);">
+            Send Spectator Link on WhatsApp
+          </button>
+
+          <!-- Provider Setup -->
+          <div class="rounded-2xl p-3 space-y-2.5" style="background: var(--surface-card); border: 1px solid var(--rim);">
+            <label class="block">
+              <span class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--ink-sub);">Sync Backend</span>
+              <select id="select-provider"
+                class="w-full mt-1 px-3 py-2 rounded-xl text-xs font-bold outline-none"
+                style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);">
+                <option value="local">Local Sync (Same Device / Instant Preview)</option>
+                <option value="firebase">Firebase RTDB (Free Live Across Phones)</option>
+                <option value="supabase">Supabase REST (Free Live Across Phones)</option>
+              </select>
+            </label>
+
+            <div id="provider-fields-local" class="text-xs leading-relaxed" style="color: var(--ink-sub);">
+              Works immediately across browser tabs with zero setup. To let friends on <strong>different phones</strong> watch live, switch to <strong>Firebase RTDB</strong> or <strong>Supabase</strong> and host this file free on Netlify Drop / GitHub Pages.
+            </div>
+
+            <div id="provider-fields-firebase" class="hidden space-y-2">
+              <label class="block">
+                <span class="text-xs font-bold" style="color: var(--ink-sub);">Firebase Realtime DB URL</span>
+                <input id="input-fb-url" type="url" placeholder="https://your-app-default-rtdb.firebaseio.com"
+                  class="w-full mt-1 px-3 py-2 rounded-xl text-xs outline-none"
+                  style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main); font-family: var(--font-mono);" />
+              </label>
+              <label class="flex items-center gap-2 text-xs" style="color: var(--ink-sub);">
+                <input id="check-fb-in-link" type="checkbox" checked class="accent-emerald-400" />
+                Include public DB URL in spectator link
+              </label>
+              <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">
+                Tip: In Firebase Console → Realtime Database → set Rules to read-public / write-your-choice. Zero SDK needed!
+              </p>
+            </div>
+
+            <div id="provider-fields-supabase" class="hidden space-y-2">
+              <label class="block">
+                <span class="text-xs font-bold" style="color: var(--ink-sub);">Supabase Project URL</span>
+                <input id="input-sb-url" type="url" placeholder="https://xyzcompany.supabase.co"
+                  class="w-full mt-1 px-3 py-2 rounded-xl text-xs outline-none"
+                  style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main); font-family: var(--font-mono);" />
+              </label>
+              <label class="block">
+                <span class="text-xs font-bold" style="color: var(--ink-sub);">Supabase Anon Public Key</span>
+                <input id="input-sb-key" type="text" placeholder="eyJhbGciOi..."
+                  class="w-full mt-1 px-3 py-2 rounded-xl text-xs outline-none"
+                  style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main); font-family: var(--font-mono);" />
+              </label>
+              <label class="block">
+                <span class="text-xs font-bold" style="color: var(--ink-sub);">Table Name</span>
+                <input id="input-sb-table" type="text" placeholder="matches"
+                  class="w-full mt-1 px-3 py-2 rounded-xl text-xs outline-none"
+                  style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main); font-family: var(--font-mono);" />
+              </label>
+              <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">
+                Columns needed: <code>room_code</code> (text PK), <code>payload</code> (jsonb), <code>updated_at</code> (bigint).
+              </p>
+            </div>
+
+            <button id="btn-save-sync" type="button" class="w-full py-2 rounded-xl text-xs font-black uppercase tracking-wider active:scale-95 transition"
+              style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);">
+              Save Sync Config
+            </button>
+          </div>
+          <p id="sync-toast" class="text-center text-xs font-bold h-4" style="color: #00f5a0;"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "score_z_genji_state_v1";
+      const VIBES = ["cyber", "matcha", "solar"];
+
+      function randomRoomCode() {
+        const num = Math.floor(10 + Math.random() * 89);
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+        const tag = chars[Math.floor(Math.random() * chars.length)] + chars[Math.floor(Math.random() * chars.length)];
+        return `CRIC-${tag}${num}`;
+      }
+
+      const defaultState = () => ({
+        vibe: document.documentElement.classList.contains("light") ? "matcha" : "cyber",
+        sound: true,
+        match: {
+          team: "TEAM A",
+          innings: "1ST INN",
+          maxOvers: 0,
+          target: 0,
+          maxWickets: 10,
+          elapsedSec: 0,
+          timerRunning: false,
+          timerStartedAt: null,
+          events: [] // { runs, batRuns, extraRuns, legal, wicket, label, kind }
+        },
+        redoStack: [],
+        lifetime: {
+          matches: 0,
+          runs: 0,
+          wickets: 0,
+          legalBalls: 0,
+          fours: 0,
+          sixes: 0,
+          bestRuns: 0,
+          bestWickets: 0,
+          history: [] // { id, date, team, innings, runs, wickets, legalBalls, fours, sixes, target }
+        },
+        sync: {
+          roomCode: randomRoomCode(),
+          role: "scorer", // "scorer" | "spectator"
+          broadcasting: false,
+          provider: "local", // "local" | "firebase" | "supabase"
+          firebaseUrl: "",
+          includeDbInLink: true,
+          supabaseUrl: "",
+          supabaseKey: "",
+          supabaseTable: "matches"
+        }
+      });
+
+      let state = loadState();
+      let confirmClearLifetime = false;
+      let spectatorMatch = null; // live incoming match object when spectating
+      let spectatorUpdatedAt = 0;
+      let syncStatusText = "Status: Offline / Local";
+      let lastSeenEventCount = 0;
+      let bcChannel = null;
+      let pollTimer = null;
+      let fbEventSource = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          return {
+            ...base,
+            ...parsed,
+            match: { ...base.match, ...(parsed.match || {}) },
+            lifetime: { ...base.lifetime, ...(parsed.lifetime || {}) },
+            sync: { ...base.sync, ...(parsed.sync || {}) }
+          };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch { /* ignore quota errors */ }
+      }
+
+      // Compute stats from events array (pure & bug-free for undo/redo!)
+      function computeStats(events) {
+        let runs = 0, wickets = 0, legalBalls = 0, extras = 0, fours = 0, sixes = 0;
+        const overs = [[]]; // array of arrays of event objects
+
+        for (const ev of events) {
+          runs += ev.runs;
+          extras += ev.extraRuns || 0;
+          if (ev.wicket) wickets += 1;
+          if (ev.batRuns === 4 && ev.kind === "run") fours += 1;
+          if (ev.batRuns === 6 && ev.kind === "run") sixes += 1;
+
+          // If previous over already has 6 legal balls, start a new one
+          const curOver = overs[overs.length - 1];
+          const curLegal = curOver.reduce((acc, item) => acc + (item.legal ? 1 : 0), 0);
+          if (curLegal >= 6) {
+            overs.push([]);
+          }
+          overs[overs.length - 1].push(ev);
+          if (ev.legal) legalBalls += 1;
+        }
+
+        const completedOvers = Math.floor(legalBalls / 6);
+        const ballsInOver = legalBalls % 6;
+        const oversStr = `${completedOvers}.${ballsInOver}`;
+        const crr = legalBalls > 0 ? (runs / (legalBalls / 6)) : 0;
+
+        // Current active over display (if last over hit exactly 6 legal balls and we want to show it cleanly until next ball)
+        const activeOver = overs[overs.length - 1];
+        const activeLegal = activeOver.reduce((acc, item) => acc + (item.legal ? 1 : 0), 0);
+        const overIndex = overs.length;
+
+        return { runs, wickets, legalBalls, extras, fours, sixes, overs, oversStr, crr, activeOver, activeLegal, overIndex };
+      }
+
+      function formatOversFromBalls(balls) {
+        return `${Math.floor(balls / 6)}.${balls % 6}`;
+      }
+
+      // Web Audio synthesized tactile FX (no external files)
+      let audioCtx = null;
+      function getAudio() {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playTone(kind) {
+        if (!state.sound) return;
+        const ctx = getAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const beep = (freq, dur, type, vol, delay = 0, slideTo = null) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + delay);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + delay + dur);
+          gain.gain.setValueAtTime(0.001, now + delay);
+          gain.gain.linearRampToValueAtTime(vol, now + delay + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + delay);
+          osc.stop(now + delay + dur + 0.02);
+        };
+
+        if (kind === "tap") beep(420, 0.055, "triangle", 0.09, 0, 260);
+        else if (kind === "dot") beep(220, 0.06, "sine", 0.07, 0, 175);
+        else if (kind === "four") {
+          beep(523, 0.11, "triangle", 0.12, 0);
+          beep(659, 0.16, "triangle", 0.12, 0.07);
+        } else if (kind === "six") {
+          beep(523, 0.1, "triangle", 0.13, 0);
+          beep(659, 0.1, "triangle", 0.13, 0.065);
+          beep(784, 0.22, "triangle", 0.14, 0.13);
+        } else if (kind === "wicket") {
+          beep(190, 0.18, "sawtooth", 0.1, 0, 88);
+          beep(125, 0.24, "triangle", 0.12, 0.09, 65);
+        } else if (kind === "extra") {
+          beep(360, 0.07, "sine", 0.08, 0, 480);
+        } else if (kind === "undo") {
+          beep(340, 0.06, "sine", 0.08, 0, 210);
+        } else if (kind === "over") {
+          beep(660, 0.09, "sine", 0.09, 0);
+          beep(880, 0.14, "sine", 0.09, 0.09);
+        }
+      }
+
+      function buzz(pattern) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(pattern); } catch {}
+        }
+      }
+
+      // DOM refs
+      const elRoot = document.getElementById("app-root");
+      const elHero = document.getElementById("hero-card");
+      const elScoreBump = document.getElementById("score-bump");
+      const elOversBump = document.getElementById("overs-bump");
+      const elFlash = document.getElementById("flash-layer");
+
+      const elClock = document.getElementById("live-clock");
+      const elTimer = document.getElementById("match-timer");
+      const elTimerDot = document.getElementById("timer-dot");
+
+      const elRuns = document.getElementById("score-runs");
+      const elWkts = document.getElementById("score-wickets");
+      const elOvers = document.getElementById("score-overs");
+      const elMaxOversTag = document.getElementById("max-overs-tag");
+      const elTeamLabel = document.getElementById("team-label");
+      const elInningsLabel = document.getElementById("innings-label");
+      const elTargetBadge = document.getElementById("target-badge");
+      const elChaseBar = document.getElementById("chase-bar");
+      const elChaseText = document.getElementById("chase-text");
+      const elChaseRrr = document.getElementById("chase-rrr");
+
+      const elStatCrr = document.getElementById("stat-crr");
+      const elStatExtras = document.getElementById("stat-extras");
+      const elStatBounds = document.getElementById("stat-boundaries");
+      const elStatProj = document.getElementById("stat-proj");
+      const elProjLabel = document.getElementById("proj-label");
+
+      const elCurOverNum = document.getElementById("current-over-num");
+      const elThisOver = document.getElementById("this-over-balls");
+
+      const elBtnUndo = document.getElementById("btn-undo");
+      const elUndoHint = document.getElementById("undo-hint");
+      const elBtnRedo = document.getElementById("btn-redo");
+
+      const elLifeRuns = document.getElementById("life-runs");
+      const elLifeWkts = document.getElementById("life-wkts");
+      const elLifeOvers = document.getElementById("life-overs");
+
+      // Effects
+      function retriggerAnim(el, cls) {
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+      }
+
+      function spawnSparks(color, count = 12) {
+        const rect = elHero.getBoundingClientRect();
+        const cx = rect.width * 0.34;
+        const cy = rect.height * 0.44;
+        for (let i = 0; i < count; i++) {
+          const dot = document.createElement("span");
+          dot.className = "spark";
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const dist = 46 + Math.random() * 68;
+          dot.style.left = `${cx}px`;
+          dot.style.top = `${cy}px`;
+          dot.style.background = i % 2 === 0 ? color : "#ffffff";
+          dot.style.setProperty("--tx", `calc(-50% + ${Math.cos(angle) * dist}px)`);
+          dot.style.setProperty("--ty", `calc(-50% + ${Math.sin(angle) * dist}px)`);
+          elHero.appendChild(dot);
+          setTimeout(() => dot.remove(), 600);
+        }
+      }
+
+      function showFlashBanner(text, colorBg, colorInk = "#07120c") {
+        const badge = document.createElement("div");
+        badge.className = "flash-pill px-5 py-1.5 rounded-full text-sm font-black uppercase tracking-[0.2em] shadow-xl";
+        badge.style.background = colorBg;
+        badge.style.color = colorInk;
+        badge.textContent = text;
+        elFlash.appendChild(badge);
+        setTimeout(() => badge.remove(), 1100);
+      }
+
+      function isSpectator() {
+        return state.sync && state.sync.role === "spectator";
+      }
+
+      function activeMatch() {
+        if (isSpectator()) {
+          return spectatorMatch || state.match;
+        }
+        return state.match;
+      }
+
+      // Live Clock & Match Elapsed Timer
+      function updateClocks() {
+        const now = new Date();
+        elClock.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+
+        const m = activeMatch();
+        let totalSec = m.elapsedSec || 0;
+        if (m.timerRunning && m.timerStartedAt) {
+          totalSec += Math.floor((Date.now() - m.timerStartedAt) / 1000);
+        }
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        const pad = (n) => String(n).padStart(2, "0");
+        elTimer.textContent = hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+        elTimerDot.style.opacity = m.timerRunning ? "1" : "0.35";
+        elTimerDot.classList.toggle("animate-pulse", !!m.timerRunning);
+
+        if (isSpectator()) {
+          const elUpd = document.getElementById("spec-updated");
+          if (elUpd) {
+            if (!spectatorUpdatedAt) elUpd.textContent = "Waiting...";
+            else {
+              const ago = Math.max(0, Math.floor((Date.now() - spectatorUpdatedAt) / 1000));
+              elUpd.textContent = ago < 2 ? "Just now" : ago < 60 ? `${ago}s ago` : `${Math.floor(ago / 60)}m ago`;
+            }
+          }
+        }
+      }
+
+      function ensureTimerStarted() {
+        if (!state.match.timerRunning) {
+          state.match.timerRunning = true;
+          state.match.timerStartedAt = Date.now();
+        }
+      }
+
+      function toggleTimer() {
+        if (isSpectator()) return;
+        if (state.match.timerRunning) {
+          if (state.match.timerStartedAt) {
+            state.match.elapsedSec += Math.floor((Date.now() - state.match.timerStartedAt) / 1000);
+          }
+          state.match.timerRunning = false;
+          state.match.timerStartedAt = null;
+        } else {
+          state.match.timerRunning = true;
+          state.match.timerStartedAt = Date.now();
+        }
+        saveState();
+        updateClocks();
+        broadcastIfHost();
+      }
+
+      // Render Ball Chip styling
+      function createBallChip(ev, isLast) {
+        const chip = document.createElement("span");
+        const base = "inline-flex items-center justify-center rounded-full text-xs font-black tnum shrink-0 min-w-[28px] h-[28px] px-1.5";
+        chip.className = isLast ? `${base} anim-chip` : base;
+
+        if (ev.wicket) {
+          chip.style.background = "#ff455d";
+          chip.style.color = "#fff";
+          chip.textContent = "W";
+        } else if (ev.kind === "run" && ev.batRuns === 6) {
+          chip.style.background = "var(--accent-2)";
+          chip.style.color = "#0e1502";
+          chip.textContent = "6";
+        } else if (ev.kind === "run" && ev.batRuns === 4) {
+          chip.style.background = "#00f09f";
+          chip.style.color = "#04160f";
+          chip.textContent = "4";
+        } else if (!ev.legal || ev.kind === "extra" || ev.kind === "bye" || ev.kind === "pen") {
+          chip.style.background = "rgba(255, 209, 102, 0.2)";
+          chip.style.color = "#ffd670";
+          chip.style.border = "1px solid rgba(255, 209, 102, 0.4)";
+          chip.textContent = ev.label;
+        } else if (ev.runs === 0) {
+          chip.style.background = "rgba(255,255,255,0.1)";
+          chip.style.color = "rgba(255,255,255,0.72)";
+          chip.textContent = "•";
+        } else {
+          chip.style.background = "rgba(255,255,255,0.18)";
+          chip.style.color = "#ffffff";
+          chip.textContent = ev.label;
+        }
+        return chip;
+      }
+
+      // Main Render
+      function render(animateLast = false) {
+        elRoot.setAttribute("data-vibe", state.vibe);
+        const metaTheme = document.querySelector(`meta[name="theme-color"]`);
+        if (metaTheme) metaTheme.setAttribute("content", state.vibe === "matcha" ? "#f2f0e8" : state.vibe === "solar" ? "#0c0d10" : "#070a09");
+
+        // Sound icons
+        document.getElementById("icon-sound-on").classList.toggle("hidden", !state.sound);
+        document.getElementById("icon-sound-off").classList.toggle("hidden", state.sound);
+
+        const spectating = isSpectator();
+        const isLiveActive = spectating || state.sync.broadcasting;
+        const m = activeMatch();
+        const s = computeStats(m.events || []);
+
+        // Toggle Scorer keypad vs Read-Only Spectator Panel
+        const elKeypad = document.getElementById("keypad-section");
+        const elSpec = document.getElementById("spectator-panel");
+        if (elKeypad && elSpec) {
+          elKeypad.classList.toggle("hidden", spectating);
+          elSpec.classList.toggle("hidden", !spectating);
+        }
+
+        // Live indicator dots
+        const elLiveDot = document.getElementById("live-header-dot");
+        const elModalBadge = document.getElementById("modal-live-badge");
+        if (elLiveDot) elLiveDot.classList.toggle("hidden", !isLiveActive);
+        if (elModalBadge) elModalBadge.classList.toggle("hidden", !isLiveActive);
+
+        elTeamLabel.textContent = m.team || "TEAM A";
+        elInningsLabel.textContent = m.innings || "1ST INN";
+
+        elRuns.textContent = s.runs;
+        elWkts.textContent = s.wickets;
+        elOvers.textContent = s.oversStr;
+        elMaxOversTag.textContent = m.maxOvers > 0 ? `/${m.maxOvers}` : "";
+
+        elStatCrr.textContent = s.crr.toFixed(2);
+        elStatExtras.textContent = s.extras;
+        elStatBounds.textContent = `${s.fours}/${s.sixes}`;
+
+        if (m.maxOvers > 0) {
+          elProjLabel.textContent = "PROJ";
+          elStatProj.textContent = s.legalBalls > 0 ? Math.round(s.crr * m.maxOvers) : "--";
+        } else {
+          elProjLabel.textContent = "LEFT";
+          const remInOver = s.activeLegal >= 6 ? 6 : 6 - s.activeLegal;
+          elStatProj.textContent = `${remInOver}b`;
+        }
+
+        // Target / Free Play pill & Chase bar
+        const maxBalls = (m.maxOvers || 0) * 6;
+        const ballsLeft = m.maxOvers > 0 ? Math.max(0, maxBalls - s.legalBalls) : null;
+        if (m.target > 0) {
+          elTargetBadge.textContent = `TGT ${m.target}`;
+          elChaseBar.classList.remove("hidden");
+          const need = Math.max(0, m.target - s.runs);
+          if (need === 0) {
+            elChaseText.textContent = `${m.team} WON!`;
+            elChaseRrr.textContent = "TARGET HIT";
+          } else if (ballsLeft === 0 || (m.maxWickets > 0 && s.wickets >= m.maxWickets)) {
+            elChaseText.textContent = need === 1 ? "MATCH TIED" : `SHORT BY ${need - 1}`;
+            elChaseRrr.textContent = "INN OVER";
+          } else if (ballsLeft !== null) {
+            elChaseText.textContent = `Need ${need} off ${ballsLeft}b`;
+            elChaseRrr.textContent = `RRR ${(need / (ballsLeft / 6)).toFixed(2)}`;
+          } else {
+            elChaseText.textContent = `Need ${need} runs`;
+            elChaseRrr.textContent = "CHASING";
+          }
+        } else if (s.wickets >= m.maxWickets && m.maxWickets > 0) {
+          elTargetBadge.textContent = "ALL OUT";
+          elChaseBar.classList.add("hidden");
+        } else if (ballsLeft === 0 && m.maxOvers > 0) {
+          elTargetBadge.textContent = "OVERS DONE";
+          elChaseBar.classList.add("hidden");
+        } else if (m.maxOvers > 0) {
+          elTargetBadge.textContent = `${ballsLeft}B LEFT`;
+          elChaseBar.classList.add("hidden");
+        } else {
+          elTargetBadge.textContent = "FREE PLAY";
+          elChaseBar.classList.add("hidden");
+        }
+
+        // This Over trail
+        elCurOverNum.textContent = s.overIndex;
+        elThisOver.innerHTML = "";
+        s.activeOver.forEach((ev, idx) => {
+          const isLast = animateLast && idx === s.activeOver.length - 1;
+          elThisOver.appendChild(createBallChip(ev, isLast));
+        });
+        // Empty slots for remaining legal balls in this over
+        const emptyCount = Math.max(0, 6 - s.activeLegal);
+        for (let i = 0; i < emptyCount; i++) {
+          const slot = document.createElement("span");
+          slot.className = "inline-flex items-center justify-center rounded-full w-[28px] h-[28px] shrink-0";
+          slot.style.border = i === 0 ? "1.5px dashed var(--accent-2)" : "1px solid rgba(255,255,255,0.16)";
+          slot.style.background = i === 0 ? "rgba(255,255,255,0.06)" : "transparent";
+          elThisOver.appendChild(slot);
+        }
+        elThisOver.scrollLeft = elThisOver.scrollWidth;
+
+        // Spectator panel details
+        if (spectating) {
+          document.getElementById("spec-room-label").textContent = `ROOM ${state.sync.roomCode}`;
+          document.getElementById("spec-provider-badge").textContent = state.sync.provider.toUpperCase();
+          document.getElementById("spec-balls-count").textContent = `${(m.events || []).length} balls`;
+          const feed = document.getElementById("spec-overs-feed");
+          feed.innerHTML = "";
+          if (!m.events || m.events.length === 0) {
+            feed.innerHTML = `<div class="rounded-xl p-3 text-center text-xs" style="background: var(--surface-pill); color: var(--ink-sub);">Waiting for the scorer to bowl the first ball in <strong>${escapeHtml(state.sync.roomCode)}</strong>...</div>`;
+          } else {
+            const recent = [...s.overs].reverse().slice(0, 3);
+            recent.forEach((ov, revIdx) => {
+              const ovNum = s.overs.length - revIdx;
+              const ovRuns = ov.reduce((sum, e) => sum + e.runs, 0);
+              const ovWkts = ov.reduce((sum, e) => sum + (e.wicket ? 1 : 0), 0);
+              const row = document.createElement("div");
+              row.className = "rounded-xl p-2.5 flex flex-col gap-1.5";
+              row.style.background = "var(--surface-pill)";
+              const head = document.createElement("div");
+              head.className = "flex items-center justify-between text-xs font-black";
+              head.innerHTML = `<span class="uppercase tracking-wider">Over ${ovNum}</span><span class="tnum" style="font-family:var(--font-mono); color: var(--ink-sub);">${ovRuns}R${ovWkts ? ` • ${ovWkts}W` : ""}</span>`;
+              const chips = document.createElement("div");
+              chips.className = "flex flex-wrap gap-1.5";
+              ov.forEach((ev, idx) => chips.appendChild(createBallChip(ev, animateLast && revIdx === 0 && idx === ov.length - 1)));
+              row.appendChild(head);
+              row.appendChild(chips);
+              feed.appendChild(row);
+            });
+          }
+        }
+
+        // Undo / Redo states
+        const hasEvents = state.match.events.length > 0;
+        elBtnUndo.disabled = !hasEvents;
+        if (hasEvents) {
+          const last = state.match.events[state.match.events.length - 1];
+          const desc = last.wicket ? "Wicket (OUT)" :
+            last.kind === "run" ? (last.runs === 0 ? "Dot ball (0)" : `${last.runs} run${last.runs > 1 ? "s" : ""}`) :
+            last.label;
+          elUndoHint.textContent = `Last: ${desc}`;
+        } else {
+          elUndoHint.textContent = "No actions yet";
+        }
+        elBtnRedo.disabled = state.redoStack.length === 0;
+
+        // Live Lifetime Preview (archived + current live innings)
+        const ltRuns = state.lifetime.runs + computeStats(state.match.events).runs;
+        const ltWkts = state.lifetime.wickets + computeStats(state.match.events).wickets;
+        const ltBalls = state.lifetime.legalBalls + computeStats(state.match.events).legalBalls;
+        elLifeRuns.textContent = ltRuns;
+        elLifeWkts.textContent = ltWkts;
+        elLifeOvers.textContent = formatOversFromBalls(ltBalls);
+
+        // Keep Live modal status fresh if open
+        if (!document.getElementById("modal-live").classList.contains("hidden")) {
+          updateLiveModalUI();
+        }
+
+        updateClocks();
+      }
+
+      // Record an event
+      function pushEvent(ev) {
+        if (isSpectator()) return;
+        ensureTimerStarted();
+        const prevLegal = computeStats(state.match.events).legalBalls;
+
+        state.match.events.push(ev);
+        state.redoStack = [];
+        saveState();
+        broadcastIfHost();
+
+        const nextStats = computeStats(state.match.events);
+        const overCompleted = ev.legal && nextStats.legalBalls > 0 && nextStats.legalBalls % 6 === 0 && nextStats.legalBalls !== prevLegal;
+
+        render(true);
+        retriggerAnim(elScoreBump, "anim-pop");
+        if (ev.legal) retriggerAnim(elOversBump, "anim-pop");
+
+        if (ev.wicket) {
+          playTone("wicket");
+          buzz([45, 30, 70]);
+          retriggerAnim(elHero, "anim-shake");
+          spawnSparks("#ff4f66", 14);
+          showFlashBanner("WICKET!", "#ff455d", "#ffffff");
+        } else if (ev.kind === "run" && ev.batRuns === 6) {
+          playTone("six");
+          buzz([30, 20, 45]);
+          spawnSparks("#d4ff4f", 18);
+          showFlashBanner("MASSIVE SIX!", "var(--accent-2)", "#0f1802");
+        } else if (ev.kind === "run" && ev.batRuns === 4) {
+          playTone("four");
+          buzz(28);
+          spawnSparks("#00f5a0", 14);
+          showFlashBanner("FOUR!", "#00f5a0", "#03160f");
+        } else if (ev.runs === 0 && ev.legal) {
+          playTone("dot");
+          buzz(12);
+        } else if (ev.kind === "extra" || ev.kind === "bye" || ev.kind === "pen") {
+          playTone("extra");
+          buzz(16);
+        } else {
+          playTone("tap");
+          buzz(15);
+        }
+
+        if (overCompleted && !ev.wicket && ev.batRuns < 4) {
+          setTimeout(() => {
+            playTone("over");
+            showFlashBanner(`OVER ${Math.floor(nextStats.legalBalls / 6)} DONE`, "rgba(255,255,255,0.92)", "#0b110f");
+          }, 180);
+        }
+      }
+
+      function addRun(val) {
+        pushEvent({ runs: val, batRuns: val, extraRuns: 0, legal: true, wicket: false, label: String(val), kind: "run" });
+      }
+
+      function addExtra(type, totalRuns = 1) {
+        if (type === "WD") {
+          pushEvent({
+            runs: totalRuns,
+            batRuns: 0,
+            extraRuns: totalRuns,
+            legal: false,
+            wicket: false,
+            label: totalRuns > 1 ? `WD+${totalRuns - 1}` : "WD",
+            kind: "extra"
+          });
+        } else if (type === "NB") {
+          const bat = Math.max(0, totalRuns - 1);
+          pushEvent({
+            runs: totalRuns,
+            batRuns: bat,
+            extraRuns: 1,
+            legal: false,
+            wicket: false,
+            label: bat > 0 ? `NB+${bat}` : "NB",
+            kind: "extra"
+          });
+        } else if (type === "B") {
+          pushEvent({
+            runs: totalRuns,
+            batRuns: 0,
+            extraRuns: totalRuns,
+            legal: true,
+            wicket: false,
+            label: `B${totalRuns}`,
+            kind: "bye"
+          });
+        } else if (type === "PEN") {
+          pushEvent({
+            runs: totalRuns,
+            batRuns: 0,
+            extraRuns: totalRuns,
+            legal: false,
+            wicket: false,
+            label: `+${totalRuns}`,
+            kind: "pen"
+          });
+        }
+      }
+
+      function addWicket() {
+        pushEvent({ runs: 0, batRuns: 0, extraRuns: 0, legal: true, wicket: true, label: "W", kind: "wicket" });
+      }
+
+      function undo() {
+        if (isSpectator() || state.match.events.length === 0) return;
+        const removed = state.match.events.pop();
+        state.redoStack.push(removed);
+        saveState();
+        broadcastIfHost();
+        playTone("undo");
+        buzz(18);
+        render(false);
+        retriggerAnim(elScoreBump, "anim-pop");
+      }
+
+      function redo() {
+        if (isSpectator() || state.redoStack.length === 0) return;
+        const ev = state.redoStack.pop();
+        state.match.events.push(ev);
+        saveState();
+        broadcastIfHost();
+        playTone("tap");
+        buzz(14);
+        render(true);
+        retriggerAnim(elScoreBump, "anim-pop");
+      }
+
+      // Archive current match into lifetime
+      function archiveCurrentMatch() {
+        const s = computeStats(state.match.events);
+        if (state.match.events.length === 0) return s;
+
+        state.lifetime.matches += 1;
+        state.lifetime.runs += s.runs;
+        state.lifetime.wickets += s.wickets;
+        state.lifetime.legalBalls += s.legalBalls;
+        state.lifetime.fours += s.fours;
+        state.lifetime.sixes += s.sixes;
+
+        if (
+          s.runs > state.lifetime.bestRuns ||
+          (s.runs === state.lifetime.bestRuns && s.wickets < state.lifetime.bestWickets)
+        ) {
+          state.lifetime.bestRuns = s.runs;
+          state.lifetime.bestWickets = s.wickets;
+        }
+
+        const stamp = new Date();
+        state.lifetime.history.unshift({
+          id: Date.now(),
+          date: stamp.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }),
+          team: state.match.team || "TEAM A",
+          innings: state.match.innings || "1ST INN",
+          runs: s.runs,
+          wickets: s.wickets,
+          legalBalls: s.legalBalls,
+          fours: s.fours,
+          sixes: s.sixes,
+          target: state.match.target || 0
+        });
+        state.lifetime.history = state.lifetime.history.slice(0, 30);
+        return s;
+      }
+
+      function resetMatchState(opts = {}) {
+        if (isSpectator()) return;
+        state.match = {
+          team: opts.team ?? state.match.team,
+          innings: opts.innings ?? "1ST INN",
+          maxOvers: state.match.maxOvers,
+          target: opts.target ?? 0,
+          maxWickets: state.match.maxWickets,
+          elapsedSec: 0,
+          timerRunning: false,
+          timerStartedAt: null,
+          events: []
+        };
+        state.redoStack = [];
+        saveState();
+        broadcastIfHost();
+        render(false);
+      }
+
+      // Modals helpers
+      function openModal(id) {
+        if (id === "modal-settings") populateSettingsModal();
+        if (id === "modal-lifetime") renderLifetimeModal();
+        if (id === "modal-log") renderOverLogModal();
+        if (id === "modal-live") updateLiveModalUI();
+        document.getElementById(id).classList.remove("hidden");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.add("hidden");
+        if (id === "modal-lifetime") {
+          confirmClearLifetime = false;
+          const btn = document.getElementById("btn-clear-lifetime");
+          btn.textContent = "Reset Lifetime";
+        }
+      }
+
+      function highlightOverPresets(val) {
+        document.querySelectorAll("#preset-overs button").forEach((b) => {
+          const active = Number(b.dataset.ov) === Number(val);
+          b.style.background = active ? "var(--accent-2)" : "var(--surface-pill)";
+          b.style.color = active ? "#0e1502" : "var(--ink-main)";
+          b.style.border = active ? "1px solid transparent" : "1px solid var(--rim)";
+        });
+      }
+
+      let selectedPresetOvers = 0;
+      function populateSettingsModal() {
+        document.getElementById("input-team").value = state.match.team;
+        document.getElementById("input-innings").value = state.match.innings;
+        document.getElementById("input-target").value = state.match.target > 0 ? state.match.target : "";
+        document.getElementById("input-max-wkts").value = state.match.maxWickets || 10;
+        selectedPresetOvers = state.match.maxOvers || 0;
+        const customInput = document.getElementById("input-custom-overs");
+        const isPreset = [0, 5, 6, 8, 10, 12, 20].includes(selectedPresetOvers);
+        customInput.value = isPreset ? "" : selectedPresetOvers;
+        highlightOverPresets(isPreset ? selectedPresetOvers : -1);
+      }
+
+      function renderLifetimeModal() {
+        const s = computeStats(state.match.events);
+        const hasLive = state.match.events.length > 0;
+        document.getElementById("lf-runs").textContent = state.lifetime.runs + s.runs;
+        document.getElementById("lf-wkts").textContent = state.lifetime.wickets + s.wickets;
+        document.getElementById("lf-overs").textContent = formatOversFromBalls(state.lifetime.legalBalls + s.legalBalls);
+        document.getElementById("lf-bounds").textContent = `${state.lifetime.fours + s.fours} / ${state.lifetime.sixes + s.sixes}`;
+        document.getElementById("lf-matches").textContent = state.lifetime.matches + (hasLive ? 1 : 0);
+
+        let bestR = state.lifetime.bestRuns;
+        let bestW = state.lifetime.bestWickets;
+        if (hasLive && (s.runs > bestR || (s.runs === bestR && s.wickets < bestW))) {
+          bestR = s.runs;
+          bestW = s.wickets;
+        }
+        document.getElementById("lf-best").textContent = `${bestR}/${bestW}`;
+
+        const list = document.getElementById("history-list");
+        list.innerHTML = "";
+        if (state.lifetime.history.length === 0) {
+          list.innerHTML = `<div class="rounded-2xl p-4 text-center text-xs" style="background: var(--surface-card); border: 1px dashed var(--rim); color: var(--ink-sub);">No saved innings yet. Tap the reset button and pick <strong>Save to Lifetime</strong> after a match!</div>`;
+          return;
+        }
+
+        state.lifetime.history.forEach((m) => {
+          const card = document.createElement("div");
+          card.className = "rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2";
+          card.style.background = "var(--surface-card)";
+          card.style.border = "1px solid var(--rim)";
+          const rr = m.legalBalls > 0 ? (m.runs / (m.legalBalls / 6)).toFixed(2) : "0.00";
+          card.innerHTML = `
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 text-xs font-black uppercase">
+                <span class="truncate">${escapeHtml(m.team)}</span>
+                <span style="color: var(--ink-muted);">•</span>
+                <span style="color: var(--ink-sub);">${escapeHtml(m.innings)}</span>
+              </div>
+              <div class="text-xs mt-0.5" style="color: var(--ink-muted); font-family: var(--font-mono);">${escapeHtml(m.date)} • ${m.fours}×4 ${m.sixes}×6</div>
+            </div>
+            <div class="text-right shrink-0" style="font-family: var(--font-mono);">
+              <div class="text-base font-black tnum">${m.runs}/${m.wickets}</div>
+              <div class="text-xs tnum" style="color: var(--ink-sub);">${formatOversFromBalls(m.legalBalls)} ov • RR ${rr}</div>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+      }
+
+      function renderOverLogModal() {
+        const s = computeStats(state.match.events);
+        const container = document.getElementById("over-log-list");
+        container.innerHTML = "";
+        if (state.match.events.length === 0) {
+          container.innerHTML = `<div class="rounded-2xl p-4 text-center text-xs" style="background: var(--surface-card); border: 1px dashed var(--rim); color: var(--ink-sub);">No balls bowled yet. Start tapping runs!</div>`;
+          return;
+        }
+        [...s.overs].reverse().forEach((ov, revIdx) => {
+          const ovNum = s.overs.length - revIdx;
+          const ovRuns = ov.reduce((sum, e) => sum + e.runs, 0);
+          const ovWkts = ov.reduce((sum, e) => sum + (e.wicket ? 1 : 0), 0);
+          const row = document.createElement("div");
+          row.className = "rounded-2xl p-3 flex flex-col gap-2";
+          row.style.background = "var(--surface-card)";
+          row.style.border = "1px solid var(--rim)";
+
+          const top = document.createElement("div");
+          top.className = "flex items-center justify-between text-xs font-black";
+          top.innerHTML = `<span class="uppercase tracking-wider">Over ${ovNum}</span><span class="tnum" style="font-family:var(--font-mono); color: var(--ink-sub);">${ovRuns} runs${ovWkts ? ` • ${ovWkts} wkt` : ""}</span>`;
+          const ballsRow = document.createElement("div");
+          ballsRow.className = "flex flex-wrap gap-1.5";
+          ov.forEach((ev) => ballsRow.appendChild(createBallChip(ev, false)));
+
+          row.appendChild(top);
+          row.appendChild(ballsRow);
+          container.appendChild(row);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      // Wire Keypad Events
+      document.querySelectorAll("[data-action='run']").forEach((btn) => {
+        btn.addEventListener("click", () => addRun(Number(btn.dataset.val)));
+      });
+      document.querySelectorAll("[data-action='extra']").forEach((btn) => {
+        btn.addEventListener("click", () => addExtra(btn.dataset.type, 1));
+      });
+      document.querySelector("[data-action='wicket']").addEventListener("click", addWicket);
+
+      document.querySelectorAll("[data-extra-combo]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [type, total] = btn.dataset.extraCombo.split(":");
+          addExtra(type, Number(total));
+          closeModal("modal-extras");
+        });
+      });
+
+      document.getElementById("btn-more-extras").addEventListener("click", () => openModal("modal-extras"));
+      document.getElementById("btn-undo").addEventListener("click", undo);
+      document.getElementById("btn-redo").addEventListener("click", redo);
+      document.getElementById("btn-new-match").addEventListener("click", () => openModal("modal-new"));
+
+      document.getElementById("btn-timer").addEventListener("click", toggleTimer);
+      document.getElementById("btn-sound").addEventListener("click", () => {
+        state.sound = !state.sound;
+        saveState();
+        render(false);
+        if (state.sound) playTone("tap");
+      });
+      document.getElementById("btn-vibe").addEventListener("click", () => {
+        const idx = (VIBES.indexOf(state.vibe) + 1) % VIBES.length;
+        state.vibe = VIBES[idx];
+        saveState();
+        render(false);
+        playTone("tap");
+        showFlashBanner(`${state.vibe.toUpperCase()} VIBE`, "var(--accent-2)", "#0b1202");
+      });
+
+      document.getElementById("btn-settings").addEventListener("click", () => openModal("modal-settings"));
+      document.getElementById("btn-team-edit").addEventListener("click", () => openModal("modal-settings"));
+      document.getElementById("btn-target-pill").addEventListener("click", () => openModal("modal-settings"));
+      document.getElementById("btn-lifetime").addEventListener("click", () => openModal("modal-lifetime"));
+      document.getElementById("btn-log-pill").addEventListener("click", () => openModal("modal-log"));
+      document.getElementById("btn-over-log").addEventListener("click", () => openModal("modal-log"));
+
+      // Close buttons & backdrop tap
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll(".sheet-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) closeModal(backdrop.id);
+        });
+      });
+
+      // Settings modal controls
+      document.querySelectorAll("#preset-overs button").forEach((b) => {
+        b.addEventListener("click", () => {
+          selectedPresetOvers = Number(b.dataset.ov);
+          document.getElementById("input-custom-overs").value = "";
+          highlightOverPresets(selectedPresetOvers);
+        });
+      });
+      document.getElementById("input-custom-overs").addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (v > 0) {
+          selectedPresetOvers = Math.min(99, Math.floor(v));
+          highlightOverPresets(-1);
+        }
+      });
+      document.querySelectorAll("[data-set-vibe]").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.vibe = b.dataset.setVibe;
+          saveState();
+          render(false);
+          playTone("tap");
+        });
+      });
+
+      document.getElementById("btn-save-settings").addEventListener("click", () => {
+        if (isSpectator()) {
+          closeModal("modal-settings");
+          return;
+        }
+        state.match.team = document.getElementById("input-team").value.trim().toUpperCase() || "TEAM A";
+        state.match.innings = document.getElementById("input-innings").value;
+        const customOv = Number(document.getElementById("input-custom-overs").value);
+        state.match.maxOvers = customOv > 0 ? Math.min(99, Math.floor(customOv)) : selectedPresetOvers;
+        const tgt = Number(document.getElementById("input-target").value);
+        state.match.target = tgt > 0 ? Math.floor(tgt) : 0;
+        const mw = Number(document.getElementById("input-max-wkts").value);
+        state.match.maxWickets = mw > 0 ? Math.min(20, Math.floor(mw)) : 10;
+        saveState();
+        broadcastIfHost();
+        render(false);
+        closeModal("modal-settings");
+        playTone("tap");
+      });
+
+      // New match modal actions
+      document.getElementById("btn-save-and-chase").addEventListener("click", () => {
+        const s = archiveCurrentMatch();
+        const nextTeam = state.match.team === "TEAM A" ? "TEAM B" : "TEAM A";
+        resetMatchState({
+          team: nextTeam,
+          innings: "2ND INN",
+          target: s.runs + 1
+        });
+        closeModal("modal-new");
+        showFlashBanner(`TARGET ${s.runs + 1}`, "var(--accent-2)", "#0b1202");
+        playTone("four");
+      });
+
+      document.getElementById("btn-save-and-new").addEventListener("click", () => {
+        archiveCurrentMatch();
+        resetMatchState({ innings: "1ST INN", target: 0 });
+        closeModal("modal-new");
+        showFlashBanner("SAVED & RESET", "#00f5a0", "#04160f");
+        playTone("tap");
+      });
+
+      document.getElementById("btn-discard-reset").addEventListener("click", () => {
+        resetMatchState({ innings: "1ST INN", target: 0 });
+        closeModal("modal-new");
+        playTone("undo");
+      });
+
+      document.getElementById("btn-clear-lifetime").addEventListener("click", (e) => {
+        if (!confirmClearLifetime) {
+          confirmClearLifetime = true;
+          e.currentTarget.textContent = "Tap Again to Clear";
+          return;
+        }
+        state.lifetime = defaultState().lifetime;
+        confirmClearLifetime = false;
+        e.currentTarget.textContent = "Reset Lifetime";
+        saveState();
+        renderLifetimeModal();
+        render(false);
+        playTone("undo");
+      });
+
+      // ============================================================
+      // LIVE SPECTATOR SYNC & WHATSAPP SHARE ENGINE
+      // ============================================================
+      let activeLiveTab = "share";
+
+      function cleanRoomCode(raw) {
+        return String(raw || "")
+          .toUpperCase()
+          .replace(/[^A-Z0-9_-]/g, "")
+          .slice(0, 16) || "MATCH-01";
+      }
+
+      function normalizeFirebaseUrl(url) {
+        return String(url || "").trim().replace(/\/+$/, "");
+      }
+
+      function getSpectatorLink() {
+        const room = cleanRoomCode(state.sync.roomCode);
+        try {
+          const u = new URL(window.location.href);
+          // Only produce a shareable web URL when running on http/https
+          if (u.protocol === "http:" || u.protocol === "https:") {
+            u.searchParams.set("room", room);
+            u.searchParams.set("view", "1");
+            if (state.sync.provider === "firebase" && state.sync.includeDbInLink && state.sync.firebaseUrl.trim()) {
+              u.searchParams.set("db", normalizeFirebaseUrl(state.sync.firebaseUrl));
+            } else {
+              u.searchParams.delete("db");
+            }
+            return u.toString();
+          }
+        } catch {}
+        return `?room=${encodeURIComponent(room)}&view=1`;
+      }
+
+      function buildShareText(includeLink = true) {
+        const m = activeMatch();
+        const s = computeStats(m.events || []);
+        const maxOvTag = m.maxOvers > 0 ? `/${m.maxOvers}` : "";
+        const lines = [];
+        lines.push(`*${m.team || "TEAM A"} — ${m.innings || "1ST INN"}*`);
+        lines.push(`Score: *${s.runs}/${s.wickets}* (${s.oversStr}${maxOvTag} OV)`);
+
+        if (m.target > 0) {
+          const need = Math.max(0, m.target - s.runs);
+          const ballsLeft = m.maxOvers > 0 ? Math.max(0, m.maxOvers * 6 - s.legalBalls) : null;
+          if (need === 0) lines.push(`Result: ${m.team} WON!`);
+          else if (ballsLeft !== null) lines.push(`Target: ${m.target} | Need *${need}* off ${ballsLeft} balls`);
+          else lines.push(`Target: ${m.target} | Need *${need}* runs`);
+        }
+
+        lines.push(`CRR: ${s.crr.toFixed(2)} | 4s: ${s.fours} | 6s: ${s.sixes} | Ext: ${s.extras}`);
+
+        if (s.activeOver.length > 0) {
+          const ovBalls = s.activeOver.map((e) => (e.wicket ? "W" : e.runs === 0 && e.legal ? "•" : e.label)).join(" ");
+          lines.push(`OV ${s.overIndex}: ${ovBalls}`);
+        }
+
+        if (includeLink && (state.sync.broadcasting || isSpectator())) {
+          lines.push(`Live Room: *${state.sync.roomCode}*`);
+          const link = getSpectatorLink();
+          if (link.startsWith("http")) lines.push(`Watch Live: ${link}`);
+        }
+
+        return lines.join("\n");
+      }
+
+      function showToast(elId, msg, isErr = false) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.style.color = isErr ? "#ff6b7d" : "#00f5a0";
+        el.textContent = msg;
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { el.textContent = ""; }, 2600);
+      }
+
+      async function copyText(text, toastId, label = "Copied!") {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+          showToast(toastId, label);
+          playTone("tap");
+        } catch {
+          showToast(toastId, "Select & copy manually", true);
+        }
+      }
+
+      function openWhatsApp(text) {
+        const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+        window.open(url, "_blank", "noopener,noreferrer");
+        playTone("tap");
+      }
+
+      async function nativeShare(text, toastId) {
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: "SCORE//Z Live Cricket", text });
+            showToast(toastId, "Shared!");
+            return;
+          } catch {}
+        }
+        copyText(text, toastId, "Copied to share!");
+      }
+
+      function setLiveTab(tab) {
+        activeLiveTab = tab;
+        const isShare = tab === "share";
+        document.getElementById("pane-share").classList.toggle("hidden", !isShare);
+        document.getElementById("pane-sync").classList.toggle("hidden", isShare);
+
+        const tShare = document.getElementById("tab-share");
+        const tSync = document.getElementById("tab-sync");
+        tShare.style.background = isShare ? "var(--accent-2)" : "transparent";
+        tShare.style.color = isShare ? "#0d1502" : "var(--ink-sub)";
+        tSync.style.background = !isShare ? "var(--accent-2)" : "transparent";
+        tSync.style.color = !isShare ? "#0d1502" : "var(--ink-sub)";
+
+        updateLiveModalUI();
+      }
+
+      function updateProviderFieldsUI() {
+        const prov = document.getElementById("select-provider").value;
+        document.getElementById("provider-fields-local").classList.toggle("hidden", prov !== "local");
+        document.getElementById("provider-fields-firebase").classList.toggle("hidden", prov !== "firebase");
+        document.getElementById("provider-fields-supabase").classList.toggle("hidden", prov !== "supabase");
+      }
+
+      function updateLiveModalUI() {
+        document.getElementById("share-preview-box").textContent = buildShareText(true);
+        document.getElementById("input-room-code").value = state.sync.roomCode;
+        document.getElementById("select-provider").value = state.sync.provider;
+        document.getElementById("input-fb-url").value = state.sync.firebaseUrl || "";
+        document.getElementById("check-fb-in-link").checked = state.sync.includeDbInLink !== false;
+        document.getElementById("input-sb-url").value = state.sync.supabaseUrl || "";
+        document.getElementById("input-sb-key").value = state.sync.supabaseKey || "";
+        document.getElementById("input-sb-table").value = state.sync.supabaseTable || "matches";
+        updateProviderFieldsUI();
+
+        document.getElementById("sync-status-text").textContent = syncStatusText;
+        document.getElementById("sync-mode-pill").textContent = isSpectator() ? "SPECTATOR" : (state.sync.broadcasting ? "HOST LIVE" : "SCORER");
+
+        const hostBtn = document.getElementById("btn-host-toggle");
+        if (state.sync.broadcasting && !isSpectator()) {
+          hostBtn.textContent = "Stop Broadcast";
+          hostBtn.className = "tactile-btn btn-out h-12 text-xs uppercase tracking-wider px-2";
+        } else {
+          hostBtn.textContent = "Go Live (Host)";
+          hostBtn.className = "tactile-btn btn-six h-12 text-xs uppercase tracking-wider px-2";
+        }
+      }
+
+      // Transport cleanup
+      function stopSyncTransports() {
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        if (fbEventSource) { try { fbEventSource.close(); } catch {} fbEventSource = null; }
+        if (bcChannel) { try { bcChannel.close(); } catch {} bcChannel = null; }
+      }
+
+      function localRoomStorageKey(room) {
+        return `score_z_room_${cleanRoomCode(room)}`;
+      }
+
+      function getBroadcastPayload() {
+        return {
+          roomCode: cleanRoomCode(state.sync.roomCode),
+          updatedAt: Date.now(),
+          match: state.match
+        };
+      }
+
+      function applyIncomingPayload(payload) {
+        if (!payload || !payload.match) return;
+        const prevCount = lastSeenEventCount;
+        const incomingEvents = Array.isArray(payload.match.events) ? payload.match.events : [];
+        spectatorMatch = payload.match;
+        spectatorUpdatedAt = payload.updatedAt || Date.now();
+        syncStatusText = `Status: Live (${state.sync.provider.toUpperCase()})`;
+
+        const addedBall = incomingEvents.length > prevCount && prevCount >= 0;
+        const lastEv = incomingEvents[incomingEvents.length - 1];
+        lastSeenEventCount = incomingEvents.length;
+
+        render(addedBall);
+
+        if (addedBall && lastEv) {
+          retriggerAnim(elScoreBump, "anim-pop");
+          if (lastEv.wicket) {
+            playTone("wicket");
+            retriggerAnim(elHero, "anim-shake");
+            spawnSparks("#ff4f66", 14);
+            showFlashBanner("WICKET!", "#ff455d", "#ffffff");
+          } else if (lastEv.kind === "run" && lastEv.batRuns === 6) {
+            playTone("six");
+            spawnSparks("#d4ff4f", 18);
+            showFlashBanner("MASSIVE SIX!", "var(--accent-2)", "#0f1802");
+          } else if (lastEv.kind === "run" && lastEv.batRuns === 4) {
+            playTone("four");
+            spawnSparks("#00f5a0", 14);
+            showFlashBanner("FOUR!", "#00f5a0", "#03160f");
+          } else {
+            playTone("tap");
+          }
+        }
+      }
+
+      function setupLocalChannel() {
+        const room = cleanRoomCode(state.sync.roomCode);
+        if ("BroadcastChannel" in window) {
+          try {
+            bcChannel = new BroadcastChannel(`score_z_live_${room}`);
+            bcChannel.onmessage = (e) => {
+              if (isSpectator() && e.data && e.data.roomCode === room) {
+                applyIncomingPayload(e.data);
+              }
+            };
+          } catch {}
+        }
+      }
+
+      async function pushToCloud(payload) {
+        const room = payload.roomCode;
+        // Always write to local BroadcastChannel + localStorage mirror for instant local testing
+        try { localStorage.setItem(localRoomStorageKey(room), JSON.stringify(payload)); } catch {}
+        if (bcChannel) { try { bcChannel.postMessage(payload); } catch {} }
+
+        if (state.sync.provider === "local") {
+          syncStatusText = `Status: Local Live (${room})`;
+          return;
+        }
+
+        if (state.sync.provider === "firebase") {
+          const base = normalizeFirebaseUrl(state.sync.firebaseUrl);
+          if (!base) {
+            syncStatusText = "Status: Enter Firebase DB URL";
+            return;
+          }
+          try {
+            const res = await fetch(`${base}/rooms/${encodeURIComponent(room)}.json`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            syncStatusText = res.ok ? `Status: Live on Firebase` : `Status: Firebase error (${res.status})`;
+          } catch {
+            syncStatusText = "Status: Firebase unreachable";
+          }
+          return;
+        }
+
+        if (state.sync.provider === "supabase") {
+          const base = normalizeFirebaseUrl(state.sync.supabaseUrl);
+          const key = (state.sync.supabaseKey || "").trim();
+          const table = (state.sync.supabaseTable || "matches").trim();
+          if (!base || !key) {
+            syncStatusText = "Status: Enter Supabase URL & Key";
+            return;
+          }
+          try {
+            const res = await fetch(`${base}/rest/v1/${encodeURIComponent(table)}`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                apikey: key,
+                Authorization: `Bearer ${key}`,
+                Prefer: "resolution=merge-duplicates"
+              },
+              body: JSON.stringify({
+                room_code: room,
+                payload,
+                updated_at: payload.updatedAt
+              })
+            });
+            syncStatusText = res.ok ? `Status: Live on Supabase` : `Status: Supabase error (${res.status})`;
+          } catch {
+            syncStatusText = "Status: Supabase unreachable";
+          }
+        }
+      }
+
+      function broadcastIfHost() {
+        if (!isSpectator() && state.sync.broadcasting) {
+          pushToCloud(getBroadcastPayload());
+        }
+      }
+
+      async function fetchRoomOnce() {
+        const room = cleanRoomCode(state.sync.roomCode);
+
+        if (state.sync.provider === "local") {
+          try {
+            const raw = localStorage.getItem(localRoomStorageKey(room));
+            if (raw) applyIncomingPayload(JSON.parse(raw));
+            else syncStatusText = `Waiting for local room ${room}...`;
+          } catch {}
+          return;
+        }
+
+        if (state.sync.provider === "firebase") {
+          const base = normalizeFirebaseUrl(state.sync.firebaseUrl);
+          if (!base) { syncStatusText = "Status: Enter Firebase DB URL"; return; }
+          try {
+            const res = await fetch(`${base}/rooms/${encodeURIComponent(room)}.json`);
+            if (!res.ok) { syncStatusText = `Status: Firebase error (${res.status})`; return; }
+            const data = await res.json();
+            if (data) applyIncomingPayload(data);
+            else syncStatusText = `Waiting for host in ${room}...`;
+          } catch {
+            syncStatusText = "Status: Firebase unreachable";
+          }
+          return;
+        }
+
+        if (state.sync.provider === "supabase") {
+          const base = normalizeFirebaseUrl(state.sync.supabaseUrl);
+          const key = (state.sync.supabaseKey || "").trim();
+          const table = (state.sync.supabaseTable || "matches").trim();
+          if (!base || !key) { syncStatusText = "Status: Enter Supabase URL & Key"; return; }
+          try {
+            const res = await fetch(`${base}/rest/v1/${encodeURIComponent(table)}?room_code=eq.${encodeURIComponent(room)}&select=payload,updated_at`, {
+              headers: { apikey: key, Authorization: `Bearer ${key}` }
+            });
+            if (!res.ok) { syncStatusText = `Status: Supabase error (${res.status})`; return; }
+            const rows = await res.json();
+            if (Array.isArray(rows) && rows[0] && rows[0].payload) applyIncomingPayload(rows[0].payload);
+            else syncStatusText = `Waiting for host in ${room}...`;
+          } catch {
+            syncStatusText = "Status: Supabase unreachable";
+          }
+        }
+      }
+
+      function startSpectatorListener() {
+        stopSyncTransports();
+        setupLocalChannel();
+        const room = cleanRoomCode(state.sync.roomCode);
+
+        // Initial read
+        fetchRoomOnce();
+
+        if (state.sync.provider === "firebase" && state.sync.firebaseUrl.trim()) {
+          const base = normalizeFirebaseUrl(state.sync.firebaseUrl);
+          const url = `${base}/rooms/${encodeURIComponent(room)}.json`;
+          try {
+            fbEventSource = new EventSource(url);
+            fbEventSource.addEventListener("put", (e) => {
+              try {
+                const msg = JSON.parse(e.data);
+                if (msg && msg.path === "/" && msg.data) applyIncomingPayload(msg.data);
+                else fetchRoomOnce();
+              } catch {}
+            });
+            fbEventSource.onerror = () => {
+              // Fallback cleanly to fast polling if SSE blocked/unavailable
+              if (fbEventSource) { try { fbEventSource.close(); } catch {} fbEventSource = null; }
+              if (!pollTimer) pollTimer = setInterval(fetchRoomOnce, 2000);
+            };
+            syncStatusText = "Status: Connected (Real-Time)";
+          } catch {
+            pollTimer = setInterval(fetchRoomOnce, 2000);
+          }
+        } else if (state.sync.provider === "supabase") {
+          pollTimer = setInterval(fetchRoomOnce, 2000);
+        } else {
+          // Local mode also checks storage periodically as fallback alongside BroadcastChannel
+          pollTimer = setInterval(fetchRoomOnce, 1200);
+        }
+      }
+
+      function startHostBroadcast() {
+        stopSyncTransports();
+        state.sync.role = "scorer";
+        state.sync.broadcasting = true;
+        setupLocalChannel();
+        saveState();
+        broadcastIfHost();
+        render(false);
+        showFlashBanner(`LIVE: ${state.sync.roomCode}`, "#00f5a0", "#04160f");
+      }
+
+      function stopHostBroadcast() {
+        state.sync.broadcasting = false;
+        stopSyncTransports();
+        syncStatusText = "Status: Offline / Local";
+        saveState();
+        render(false);
+      }
+
+      function enterSpectatorMode() {
+        // Save current local state mirror first if we were hosting so instant preview shows live score!
+        if (state.sync.provider === "local" && state.match.events.length > 0 && !spectatorMatch) {
+          const seed = getBroadcastPayload();
+          try { localStorage.setItem(localRoomStorageKey(state.sync.roomCode), JSON.stringify(seed)); } catch {}
+        }
+        state.sync.role = "spectator";
+        spectatorMatch = null;
+        lastSeenEventCount = -1;
+        saveState();
+        startSpectatorListener();
+        render(false);
+      }
+
+      function exitSpectatorMode() {
+        state.sync.role = "scorer";
+        spectatorMatch = null;
+        spectatorUpdatedAt = 0;
+        stopSyncTransports();
+        if (state.sync.broadcasting) setupLocalChannel();
+        else syncStatusText = "Status: Offline / Local";
+        saveState();
+        render(false);
+      }
+
+      // Listen for storage events from other browser tabs (local cross-tab instant sync!)
+      window.addEventListener("storage", (e) => {
+        if (isSpectator() && e.key === localRoomStorageKey(state.sync.roomCode) && e.newValue) {
+          try { applyIncomingPayload(JSON.parse(e.newValue)); } catch {}
+        }
+      });
+
+      // Live & Share UI Listeners
+      document.getElementById("btn-live").addEventListener("click", () => {
+        setLiveTab(state.sync.broadcasting || isSpectator() ? "sync" : "share");
+        openModal("modal-live");
+      });
+      document.getElementById("btn-quick-share").addEventListener("click", () => {
+        setLiveTab("share");
+        openModal("modal-live");
+      });
+      document.getElementById("tab-share").addEventListener("click", () => setLiveTab("share"));
+      document.getElementById("tab-sync").addEventListener("click", () => setLiveTab("sync"));
+
+      document.getElementById("btn-wa-send").addEventListener("click", () => openWhatsApp(buildShareText(true)));
+      document.getElementById("btn-spec-whatsapp").addEventListener("click", () => openWhatsApp(buildShareText(true)));
+      document.getElementById("btn-copy-score").addEventListener("click", () => copyText(buildShareText(true), "share-toast", "Score copied!"));
+      document.getElementById("btn-native-share").addEventListener("click", () => nativeShare(buildShareText(true), "share-toast"));
+
+      document.getElementById("btn-gen-room").addEventListener("click", () => {
+        state.sync.roomCode = randomRoomCode();
+        saveState();
+        updateLiveModalUI();
+        if (state.sync.broadcasting) broadcastIfHost();
+        showToast("sync-toast", `Room: ${state.sync.roomCode}`);
+      });
+
+      document.getElementById("input-room-code").addEventListener("change", (e) => {
+        state.sync.roomCode = cleanRoomCode(e.target.value);
+        saveState();
+        updateLiveModalUI();
+      });
+
+      document.getElementById("btn-copy-link").addEventListener("click", () => {
+        state.sync.roomCode = cleanRoomCode(document.getElementById("input-room-code").value);
+        saveState();
+        copyText(getSpectatorLink(), "sync-toast", "Spectator link copied!");
+      });
+
+      document.getElementById("btn-wa-link").addEventListener("click", () => {
+        state.sync.roomCode = cleanRoomCode(document.getElementById("input-room-code").value);
+        saveState();
+        const link = getSpectatorLink();
+        const msg = `Watch our live cricket score!\nRoom: *${state.sync.roomCode}*\n${link.startsWith("http") ? link : "Open the app → Spectator Room → enter code " + state.sync.roomCode}`;
+        openWhatsApp(msg);
+      });
+
+      document.getElementById("select-provider").addEventListener("change", updateProviderFieldsUI);
+
+      document.getElementById("btn-save-sync").addEventListener("click", () => {
+        state.sync.roomCode = cleanRoomCode(document.getElementById("input-room-code").value);
+        state.sync.provider = document.getElementById("select-provider").value;
+        state.sync.firebaseUrl = normalizeFirebaseUrl(document.getElementById("input-fb-url").value);
+        state.sync.includeDbInLink = document.getElementById("check-fb-in-link").checked;
+        state.sync.supabaseUrl = normalizeFirebaseUrl(document.getElementById("input-sb-url").value);
+        state.sync.supabaseKey = document.getElementById("input-sb-key").value.trim();
+        state.sync.supabaseTable = document.getElementById("input-sb-table").value.trim() || "matches";
+        saveState();
+        if (isSpectator()) startSpectatorListener();
+        else if (state.sync.broadcasting) broadcastIfHost();
+        showToast("sync-toast", "Sync config saved!");
+        updateLiveModalUI();
+      });
+
+      document.getElementById("btn-host-toggle").addEventListener("click", () => {
+        state.sync.roomCode = cleanRoomCode(document.getElementById("input-room-code").value);
+        if (state.sync.broadcasting && !isSpectator()) {
+          stopHostBroadcast();
+          showToast("sync-toast", "Broadcast stopped");
+        } else {
+          startHostBroadcast();
+          showToast("sync-toast", `Broadcasting ${state.sync.roomCode}`);
+        }
+        updateLiveModalUI();
+      });
+
+      document.getElementById("btn-join-spectate").addEventListener("click", () => {
+        state.sync.roomCode = cleanRoomCode(document.getElementById("input-room-code").value);
+        enterSpectatorMode();
+        closeModal("modal-live");
+        showFlashBanner(`WATCHING ${state.sync.roomCode}`, "var(--accent-2)", "#0b1202");
+      });
+
+      document.getElementById("btn-exit-spectator").addEventListener("click", () => {
+        exitSpectatorMode();
+        showFlashBanner("SCORER MODE", "#00f5a0", "#04160f");
+      });
+
+      // Keyboard shortcuts for desktop convenience (disabled in Spectator Mode)
+      window.addEventListener("keydown", (e) => {
+        if (isSpectator()) return;
+        if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+        const k = e.key.toLowerCase();
+        if (["0", "1", "2", "3", "4", "6"].includes(k)) {
+          addRun(Number(k));
+        } else if (k === "w") addWicket();
+        else if (k === "d") addExtra("WD", 1);
+        else if (k === "n") addExtra("NB", 1);
+        else if (k === "b") addExtra("B", 1);
+        else if (k === "z" || k === "backspace") { e.preventDefault(); undo(); }
+        else if (k === "y") redo();
+      });
+
+      // Check URL params for auto-joining a live spectator room (?room=CODE&view=1&db=URL)
+      (function initFromUrlAndSync() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const urlRoom = params.get("room");
+          const urlView = params.get("view");
+          const urlDb = params.get("db");
+          if (urlDb && /^https:\/\/[a-zA-Z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)(\/.*)?$/.test(urlDb)) {
+            state.sync.provider = "firebase";
+            state.sync.firebaseUrl = normalizeFirebaseUrl(urlDb);
+          }
+          if (urlRoom) {
+            state.sync.roomCode = cleanRoomCode(urlRoom);
+            if (urlView === "1") {
+              state.sync.role = "spectator";
+              spectatorMatch = null;
+              lastSeenEventCount = -1;
+            }
+            saveState();
+          }
+        } catch {}
+
+        if (isSpectator()) startSpectatorListener();
+        else if (state.sync.broadcasting) { setupLocalChannel(); broadcastIfHost(); }
+      })();
+
+      if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      setInterval(updateClocks, 1000);
+      render(false);
+    })();
+  </script>
+</body>
+</html>
