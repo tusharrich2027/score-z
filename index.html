@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>BLADE//SCORE — Cricket Counter</title>
-  <meta name="description" content="Mobile-first cricket score counter with big buttons, overs, undo, lifetime stats, WhatsApp share, and live spectator mode." />
+  <meta name="description" content="Mobile-first cricket score counter with big buttons, overs, undo, lifetime stats, WhatsApp share, and BCCI-style read-only live spectator mode." />
   <meta name="theme-color" content="#070a09" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -638,7 +638,7 @@
         </div>
       </section>
 
-      <!-- READ-ONLY SPECTATOR MODE PANEL (shown when spectating) -->
+      <!-- READ-ONLY SPECTATOR MODE PANEL (BCCI-style official view-only broadcast) -->
       <section id="spectator-panel" class="hidden flex flex-col gap-2.5" aria-label="Live spectator feed">
         <div class="rounded-[24px] p-3.5 space-y-2.5" style="background: var(--surface-card); border: 1px solid var(--rim-strong);">
           <div class="flex items-center justify-between gap-2">
@@ -653,8 +653,14 @@
           </div>
 
           <div class="text-xs flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl" style="background: var(--surface-pill); color: var(--ink-sub);">
-            <span>Read-only spectator view</span>
-            <span id="spec-provider-badge" class="font-black uppercase tracking-wider text-xs" style="color: var(--ink-main);">LOCAL</span>
+            <span class="flex items-center gap-1.5 font-bold" style="color: var(--ink-main);">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-2);">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              Official Broadcast • View Only
+            </span>
+            <span id="spec-provider-badge" class="font-black uppercase tracking-wider text-xs" style="color: var(--ink-sub);">LOCAL</span>
           </div>
         </div>
 
@@ -673,9 +679,20 @@
             </svg>
             Share Score
           </button>
+
+          <!-- Shown ONLY for Host local preview (hidden on locked ?view=1 spectator links) -->
           <button id="btn-exit-spectator" type="button" class="tactile-btn btn-dot col-span-5 h-[56px] text-xs uppercase tracking-wider px-2">
-            Scorer Mode
+            Exit Preview
           </button>
+
+          <!-- Shown for locked spectators (replaces Scorer Mode button — zero scoring access!) -->
+          <div id="spec-locked-card" class="hidden col-span-5 h-[56px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 px-2 text-center"
+            style="background: var(--surface-card); border: 1px solid var(--rim); color: var(--ink-sub);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-2);">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <span class="text-xs font-black uppercase tracking-wider leading-none">View Only</span>
+          </div>
         </div>
       </section>
 
@@ -695,6 +712,14 @@
             <polyline points="9 18 15 12 9 6"/>
           </svg>
         </button>
+
+        <!-- Spectator-only replacement for LIFE pill -->
+        <div id="spec-footer-badge" class="hidden flex-1 rounded-2xl px-3 py-2.5 flex items-center gap-2 min-w-0"
+          style="background: var(--surface-card); border: 1px solid var(--rim); color: var(--ink-sub);">
+          <span class="px-2 py-0.5 rounded-lg text-xs font-black tracking-wider uppercase shrink-0"
+            style="background: var(--surface-pill); color: var(--ink-main);">BCCI</span>
+          <span class="text-xs font-bold truncate">Official Scorer Only</span>
+        </div>
 
         <button id="btn-quick-share" type="button" title="Share live score on WhatsApp"
           class="rounded-2xl px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider active:scale-[0.97] transition shrink-0 flex items-center gap-1.5"
@@ -716,9 +741,13 @@
         </button>
       </footer>
 
-      <p class="text-center text-xs" style="color: var(--ink-muted);">
+      <p id="footer-hint" class="text-center text-xs" style="color: var(--ink-muted);">
         Auto-saved locally • Keys: <span style="font-family:var(--font-mono);">0–6, W, D, N, Z</span>
       </p>
+      <div id="spec-hint-row" class="hidden flex items-center justify-center gap-2 text-xs" style="color: var(--ink-muted);">
+        <span>Spectator Broadcast • No scoring access</span>
+        <button id="btn-official-pin" type="button" class="underline underline-offset-2 font-bold" style="color: var(--ink-sub);">Official PIN</button>
+      </div>
     </main>
 
     <!-- ========== SHEET 1: MORE EXTRAS (WD+, NB+, BYE, LB) ========== -->
@@ -947,8 +976,8 @@
           <button data-close="modal-live" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center text-lg font-bold" style="background: var(--surface-pill); color: var(--ink-sub);">×</button>
         </div>
 
-        <!-- Tabs -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl shrink-0" style="background: var(--surface-pill); border: 1px solid var(--rim);">
+        <!-- Tabs (hidden on locked ?view=1 spectator links) -->
+        <div id="live-tab-bar" class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl shrink-0" style="background: var(--surface-pill); border: 1px solid var(--rim);">
           <button id="tab-share" type="button" class="py-2 rounded-xl text-xs font-black uppercase tracking-wider transition">WhatsApp Share</button>
           <button id="tab-sync" type="button" class="py-2 rounded-xl text-xs font-black uppercase tracking-wider transition">Spectator Room</button>
         </div>
@@ -995,6 +1024,18 @@
                 Copy Link
               </button>
             </div>
+
+            <!-- Official Scorer PIN (keeps spectators strictly View-Only) -->
+            <div class="flex items-center justify-between gap-2 pt-2" style="border-top: 1px solid var(--rim);">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--ink-sub);">Official Scorer PIN</div>
+                <div class="text-xs" style="color: var(--ink-muted);">Required if another official unlocks scoring</div>
+              </div>
+              <input id="input-scorer-pin" type="text" inputmode="numeric" maxlength="6" placeholder="4-digit"
+                class="w-24 px-2.5 py-2 rounded-xl text-sm font-black text-center tracking-[0.18em] outline-none tnum shrink-0"
+                style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main); font-family: var(--font-mono);" />
+            </div>
+
             <div id="sync-status-line" class="text-xs flex items-center justify-between gap-2" style="color: var(--ink-sub);">
               <span id="sync-status-text">Status: Offline / Local</span>
               <span id="sync-mode-pill" class="font-black uppercase" style="color: var(--ink-main);">SCORER</span>
@@ -1007,7 +1048,7 @@
               Go Live (Host)
             </button>
             <button id="btn-join-spectate" type="button" class="tactile-btn btn-num h-12 text-xs uppercase tracking-wider px-2">
-              Watch (Spectator)
+              Preview View-Only
             </button>
           </div>
 
@@ -1083,6 +1124,32 @@
         </div>
       </div>
     </div>
+
+    <!-- ========== SHEET 7: OFFICIAL SCORER PIN UNLOCK ========== -->
+    <div id="modal-pin" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end sm:items-center justify-center p-3">
+      <div class="sheet-card w-full max-w-[340px] rounded-[28px] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-black tracking-tight uppercase">Official Scorer Login</h2>
+          <button data-close="modal-pin" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center text-lg font-bold" style="background: var(--surface-pill); color: var(--ink-sub);">×</button>
+        </div>
+        <p class="text-xs leading-relaxed" style="color: var(--ink-sub);">
+          Under official cricket rules, spectators have <strong>view-only access</strong>. Enter the Host's Scorer PIN only if you are the appointed match official.
+        </p>
+        <input id="input-unlock-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN"
+          class="w-full px-3 py-3 rounded-xl text-lg font-black text-center tracking-[0.28em] outline-none tnum"
+          style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main); font-family: var(--font-mono);" />
+        <p id="pin-error" class="text-center text-xs font-bold h-4" style="color: var(--danger-ink);"></p>
+        <div class="grid grid-cols-2 gap-2">
+          <button data-close="modal-pin" type="button" class="py-2.5 rounded-xl text-xs font-black uppercase tracking-wider"
+            style="background: var(--surface-pill); border: 1px solid var(--rim); color: var(--ink-main);">
+            Cancel
+          </button>
+          <button id="btn-submit-pin" type="button" class="tactile-btn btn-four h-11 text-xs uppercase tracking-wider">
+            Unlock Scorer
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1126,6 +1193,8 @@
         sync: {
           roomCode: randomRoomCode(),
           role: "scorer", // "scorer" | "spectator"
+          lockedSpectator: false, // true when opened via ?view=1 spectator link
+          scorerPin: "", // 4-6 digit optional official unlock PIN (never broadcast raw)
           broadcasting: false,
           provider: "local", // "local" | "firebase" | "supabase"
           firebaseUrl: "",
@@ -1139,12 +1208,27 @@
       let state = loadState();
       let confirmClearLifetime = false;
       let spectatorMatch = null; // live incoming match object when spectating
+      let spectatorPinHash = ""; // hash received from host payload for official unlock
       let spectatorUpdatedAt = 0;
       let syncStatusText = "Status: Offline / Local";
       let lastSeenEventCount = 0;
       let bcChannel = null;
       let pollTimer = null;
       let fbEventSource = null;
+
+      function hashPin(raw) {
+        const str = `scorez_official_v1:${String(raw || "").trim()}`;
+        let h1 = 0xdeadbeef ^ str.length;
+        let h2 = 0x41c6ce57 ^ str.length;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return ((h2 >>> 0).toString(16).padStart(8, "0")) + ((h1 >>> 0).toString(16).padStart(8, "0"));
+      }
 
       function loadState() {
         try {
@@ -1347,6 +1431,10 @@
         return state.sync && state.sync.role === "spectator";
       }
 
+      function isLockedSpectator() {
+        return isSpectator() && !!state.sync.lockedSpectator;
+      }
+
       function activeMatch() {
         if (isSpectator()) {
           return spectatorMatch || state.match;
@@ -1454,6 +1542,7 @@
         document.getElementById("icon-sound-off").classList.toggle("hidden", state.sound);
 
         const spectating = isSpectator();
+        const lockedSpec = isLockedSpectator();
         const isLiveActive = spectating || state.sync.broadcasting;
         const m = activeMatch();
         const s = computeStats(m.events || []);
@@ -1465,6 +1554,34 @@
           elKeypad.classList.toggle("hidden", spectating);
           elSpec.classList.toggle("hidden", !spectating);
         }
+
+        // Strict View-Only lockdown (hides ALL edit/scoring controls for spectators)
+        document.getElementById("btn-settings").classList.toggle("hidden", spectating);
+        document.getElementById("btn-lifetime").classList.toggle("hidden", spectating);
+        document.getElementById("spec-footer-badge").classList.toggle("hidden", !spectating);
+        document.getElementById("footer-hint").classList.toggle("hidden", spectating);
+        document.getElementById("spec-hint-row").classList.toggle("hidden", !spectating);
+
+        // Hide "Official PIN" trigger if no PIN was configured by the host
+        const btnPin = document.getElementById("btn-official-pin");
+        if (btnPin) btnPin.classList.toggle("hidden", !(lockedSpec && spectatorPinHash));
+
+        // On locked ?view=1 links, remove Exit Preview button completely & show View Only shield
+        const btnExitSpec = document.getElementById("btn-exit-spectator");
+        const lockedCard = document.getElementById("spec-locked-card");
+        if (btnExitSpec && lockedCard) {
+          btnExitSpec.classList.toggle("hidden", lockedSpec);
+          lockedCard.classList.toggle("hidden", !lockedSpec);
+        }
+
+        // Make hero pills & timer strictly non-clickable in Spectator Mode
+        ["btn-timer", "btn-team-edit", "btn-target-pill"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.classList.toggle("pointer-events-none", spectating);
+            el.setAttribute("tabindex", spectating ? "-1" : "0");
+          }
+        });
 
         // Live indicator dots
         const elLiveDot = document.getElementById("live-header-dot");
@@ -1794,6 +1911,9 @@
 
       // Modals helpers
       function openModal(id) {
+        if (isSpectator() && ["modal-settings", "modal-new", "modal-extras", "modal-lifetime"].includes(id)) {
+          return;
+        }
         if (id === "modal-settings") populateSettingsModal();
         if (id === "modal-lifetime") renderLifetimeModal();
         if (id === "modal-log") renderOverLogModal();
@@ -1881,11 +2001,12 @@
       }
 
       function renderOverLogModal() {
-        const s = computeStats(state.match.events);
+        const events = (activeMatch().events || []);
+        const s = computeStats(events);
         const container = document.getElementById("over-log-list");
         container.innerHTML = "";
-        if (state.match.events.length === 0) {
-          container.innerHTML = `<div class="rounded-2xl p-4 text-center text-xs" style="background: var(--surface-card); border: 1px dashed var(--rim); color: var(--ink-sub);">No balls bowled yet. Start tapping runs!</div>`;
+        if (events.length === 0) {
+          container.innerHTML = `<div class="rounded-2xl p-4 text-center text-xs" style="background: var(--surface-card); border: 1px dashed var(--rim); color: var(--ink-sub);">No balls bowled yet.</div>`;
           return;
         }
         [...s.overs].reverse().forEach((ov, revIdx) => {
@@ -2171,10 +2292,12 @@
       }
 
       function setLiveTab(tab) {
+        if (isLockedSpectator()) tab = "share";
         activeLiveTab = tab;
         const isShare = tab === "share";
+        document.getElementById("live-tab-bar").classList.toggle("hidden", isLockedSpectator());
         document.getElementById("pane-share").classList.toggle("hidden", !isShare);
-        document.getElementById("pane-sync").classList.toggle("hidden", isShare);
+        document.getElementById("pane-sync").classList.toggle("hidden", isShare || isLockedSpectator());
 
         const tShare = document.getElementById("tab-share");
         const tSync = document.getElementById("tab-sync");
@@ -2195,7 +2318,13 @@
 
       function updateLiveModalUI() {
         document.getElementById("share-preview-box").textContent = buildShareText(true);
+        document.getElementById("live-tab-bar").classList.toggle("hidden", isLockedSpectator());
+        if (isLockedSpectator()) {
+          document.getElementById("pane-share").classList.remove("hidden");
+          document.getElementById("pane-sync").classList.add("hidden");
+        }
         document.getElementById("input-room-code").value = state.sync.roomCode;
+        document.getElementById("input-scorer-pin").value = state.sync.scorerPin || "";
         document.getElementById("select-provider").value = state.sync.provider;
         document.getElementById("input-fb-url").value = state.sync.firebaseUrl || "";
         document.getElementById("check-fb-in-link").checked = state.sync.includeDbInLink !== false;
@@ -2205,7 +2334,7 @@
         updateProviderFieldsUI();
 
         document.getElementById("sync-status-text").textContent = syncStatusText;
-        document.getElementById("sync-mode-pill").textContent = isSpectator() ? "SPECTATOR" : (state.sync.broadcasting ? "HOST LIVE" : "SCORER");
+        document.getElementById("sync-mode-pill").textContent = isSpectator() ? (isLockedSpectator() ? "VIEW ONLY" : "PREVIEW") : (state.sync.broadcasting ? "HOST LIVE" : "SCORER");
 
         const hostBtn = document.getElementById("btn-host-toggle");
         if (state.sync.broadcasting && !isSpectator()) {
@@ -2229,9 +2358,11 @@
       }
 
       function getBroadcastPayload() {
+        const rawPin = String(state.sync.scorerPin || "").trim();
         return {
           roomCode: cleanRoomCode(state.sync.roomCode),
           updatedAt: Date.now(),
+          pinHash: rawPin ? hashPin(rawPin) : "",
           match: state.match
         };
       }
@@ -2241,6 +2372,7 @@
         const prevCount = lastSeenEventCount;
         const incomingEvents = Array.isArray(payload.match.events) ? payload.match.events : [];
         spectatorMatch = payload.match;
+        spectatorPinHash = typeof payload.pinHash === "string" ? payload.pinHash : "";
         spectatorUpdatedAt = payload.updatedAt || Date.now();
         syncStatusText = `Status: Live (${state.sync.provider.toUpperCase()})`;
 
@@ -2467,8 +2599,13 @@
         render(false);
       }
 
-      function exitSpectatorMode() {
+      function exitSpectatorMode(unlockedByOfficial = false) {
+        if (isLockedSpectator() && !unlockedByOfficial) return;
         state.sync.role = "scorer";
+        state.sync.lockedSpectator = false;
+        if (unlockedByOfficial && spectatorMatch) {
+          state.match = JSON.parse(JSON.stringify(spectatorMatch));
+        }
         spectatorMatch = null;
         spectatorUpdatedAt = 0;
         stopSyncTransports();
@@ -2487,7 +2624,11 @@
 
       // Live & Share UI Listeners
       document.getElementById("btn-live").addEventListener("click", () => {
-        setLiveTab(state.sync.broadcasting || isSpectator() ? "sync" : "share");
+        if (isLockedSpectator()) {
+          setLiveTab("share");
+        } else {
+          setLiveTab(state.sync.broadcasting || isSpectator() ? "sync" : "share");
+        }
         openModal("modal-live");
       });
       document.getElementById("btn-quick-share").addEventListener("click", () => {
@@ -2495,7 +2636,10 @@
         openModal("modal-live");
       });
       document.getElementById("tab-share").addEventListener("click", () => setLiveTab("share"));
-      document.getElementById("tab-sync").addEventListener("click", () => setLiveTab("sync"));
+      document.getElementById("tab-sync").addEventListener("click", () => {
+        if (isLockedSpectator()) return;
+        setLiveTab("sync");
+      });
 
       document.getElementById("btn-wa-send").addEventListener("click", () => openWhatsApp(buildShareText(true)));
       document.getElementById("btn-spec-whatsapp").addEventListener("click", () => openWhatsApp(buildShareText(true)));
@@ -2503,6 +2647,7 @@
       document.getElementById("btn-native-share").addEventListener("click", () => nativeShare(buildShareText(true), "share-toast"));
 
       document.getElementById("btn-gen-room").addEventListener("click", () => {
+        if (isLockedSpectator()) return;
         state.sync.roomCode = randomRoomCode();
         saveState();
         updateLiveModalUI();
@@ -2511,9 +2656,14 @@
       });
 
       document.getElementById("input-room-code").addEventListener("change", (e) => {
+        if (isLockedSpectator()) return;
         state.sync.roomCode = cleanRoomCode(e.target.value);
         saveState();
         updateLiveModalUI();
+      });
+
+      document.getElementById("input-scorer-pin").addEventListener("input", (e) => {
+        e.target.value = e.target.value.replace(/[^0-9]/g, "").slice(0, 6);
       });
 
       document.getElementById("btn-copy-link").addEventListener("click", () => {
@@ -2533,7 +2683,9 @@
       document.getElementById("select-provider").addEventListener("change", updateProviderFieldsUI);
 
       document.getElementById("btn-save-sync").addEventListener("click", () => {
+        if (isLockedSpectator()) return;
         state.sync.roomCode = cleanRoomCode(document.getElementById("input-room-code").value);
+        state.sync.scorerPin = document.getElementById("input-scorer-pin").value.replace(/[^0-9]/g, "").slice(0, 6);
         state.sync.provider = document.getElementById("select-provider").value;
         state.sync.firebaseUrl = normalizeFirebaseUrl(document.getElementById("input-fb-url").value);
         state.sync.includeDbInLink = document.getElementById("check-fb-in-link").checked;
@@ -2548,7 +2700,9 @@
       });
 
       document.getElementById("btn-host-toggle").addEventListener("click", () => {
+        if (isLockedSpectator()) return;
         state.sync.roomCode = cleanRoomCode(document.getElementById("input-room-code").value);
+        state.sync.scorerPin = document.getElementById("input-scorer-pin").value.replace(/[^0-9]/g, "").slice(0, 6);
         if (state.sync.broadcasting && !isSpectator()) {
           stopHostBroadcast();
           showToast("sync-toast", "Broadcast stopped");
@@ -2560,15 +2714,56 @@
       });
 
       document.getElementById("btn-join-spectate").addEventListener("click", () => {
+        if (isLockedSpectator()) return;
         state.sync.roomCode = cleanRoomCode(document.getElementById("input-room-code").value);
+        state.sync.lockedSpectator = false; // Host local preview can exit back cleanly
         enterSpectatorMode();
         closeModal("modal-live");
-        showFlashBanner(`WATCHING ${state.sync.roomCode}`, "var(--accent-2)", "#0b1202");
+        showFlashBanner(`PREVIEW ${state.sync.roomCode}`, "var(--accent-2)", "#0b1202");
       });
 
       document.getElementById("btn-exit-spectator").addEventListener("click", () => {
-        exitSpectatorMode();
+        if (isLockedSpectator()) return;
+        exitSpectatorMode(false);
         showFlashBanner("SCORER MODE", "#00f5a0", "#04160f");
+      });
+
+      // Official Scorer PIN unlock flow (for appointed match officials only)
+      document.getElementById("btn-official-pin").addEventListener("click", () => {
+        document.getElementById("input-unlock-pin").value = "";
+        document.getElementById("pin-error").textContent = "";
+        openModal("modal-pin");
+        setTimeout(() => document.getElementById("input-unlock-pin").focus(), 120);
+      });
+
+      function attemptOfficialUnlock() {
+        const entered = document.getElementById("input-unlock-pin").value.trim();
+        const err = document.getElementById("pin-error");
+        if (!spectatorPinHash) {
+          err.textContent = "Locked by Host (no PIN set).";
+          return;
+        }
+        if (!entered) {
+          err.textContent = "Enter the Host's Scorer PIN.";
+          return;
+        }
+        if (hashPin(entered) !== spectatorPinHash) {
+          err.textContent = "Wrong PIN. View-only access.";
+          buzz([40, 30, 40]);
+          playTone("wicket");
+          return;
+        }
+        state.sync.scorerPin = entered;
+        state.sync.broadcasting = true;
+        exitSpectatorMode(true);
+        closeModal("modal-pin");
+        showFlashBanner("OFFICIAL UNLOCKED", "#00f5a0", "#04160f");
+        playTone("four");
+      }
+
+      document.getElementById("btn-submit-pin").addEventListener("click", attemptOfficialUnlock);
+      document.getElementById("input-unlock-pin").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") attemptOfficialUnlock();
       });
 
       // Keyboard shortcuts for desktop convenience (disabled in Spectator Mode)
@@ -2601,6 +2796,8 @@
             state.sync.roomCode = cleanRoomCode(urlRoom);
             if (urlView === "1") {
               state.sync.role = "spectator";
+              state.sync.lockedSpectator = true;
+              state.sync.broadcasting = false;
               spectatorMatch = null;
               lastSeenEventCount = -1;
             }

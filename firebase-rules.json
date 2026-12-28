@@ -3,7 +3,8 @@
     "rooms": {
       "$roomId": {
         ".read": true,
-        ".write": true
+        ".write": "newData.hasChildren(['roomCode', 'match', 'updatedAt'])",
+        ".validate": "newData.child('match').hasChildren(['events'])"
       }
     }
   }
